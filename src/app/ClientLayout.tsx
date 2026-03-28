@@ -1,0 +1,118 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
+import { Session } from '@supabase/supabase-js';
+import { usePathname, useRouter } from 'next/navigation';
+import { Navbar, Footer } from '@/components/Layout';
+import DashboardLayout from '@/components/DashboardLayout';
+
+type Profile = {
+  id: string;
+  role: string | null;
+  [key: string]: any;
+};
+
+export default function ClientLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname() || '';
+  const router = useRouter();
+  const [session, setSession] = useState<Session | null>(null);
+  const [userProfile, setUserProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      if (session) fetchProfile(session.user.id);
+      else setLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      if (session) fetchProfile(session.user.id);
+      else {
+        setUserProfile(null);
+        setLoading(false);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const fetchProfile = async (userId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+      
+      if (error) throw error;
+      setUserProfile(data);
+    } catch (err) {
+      console.error('Error fetching profile:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const isAuthPage = pathname === '/login' || pathname === '/register';
+  const isAdminPage = pathname.startsWith('/admin');
+  const isContractorPage = pathname.startsWith('/contractor');
+  const isOwnerPage = pathname.startsWith('/dashboard');
+  const isChatPage = pathname === '/chat';
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  // Protected Route Logic
+  if (!session && (isAdminPage || isContractorPage || isOwnerPage || isChatPage)) {
+    router.push('/login');
+    return null;
+  }
+
+  if (isAdminPage && userProfile?.role !== 'admin') {
+    router.push('/');
+    return null;
+  }
+
+  if (isContractorPage && userProfile?.role !== 'contractor') {
+    router.push('/');
+    return null;
+  }
+
+  if (isAuthPage) {
+    return <>{children}</>;
+  }
+
+  if (isAdminPage) {
+    return (
+      <DashboardLayout userType="admin">
+        {children}
+      </DashboardLayout>
+    );
+  }
+
+  if (isContractorPage) {
+    return (
+      <DashboardLayout userType="contractor">
+        {children}
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Navbar userType={userProfile?.role as 'admin' | 'contractor' | 'owner' | null | undefined} />
+      <main className="flex-grow">
+        {children}
+      </main>
+      {!isChatPage && <Footer />}
+    </div>
+  );
+}

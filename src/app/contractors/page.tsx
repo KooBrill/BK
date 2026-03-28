@@ -1,0 +1,160 @@
+'use client';
+import { useState, useEffect } from 'react';
+import { Search, MapPin, Star, Filter, Shield, CheckCircle2, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import Link from 'next/link';
+
+import { supabase } from '@/lib/supabase';
+
+export default function ContractorList() {
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('Semua');
+  const [contractors, setContractors] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const categories = ['Semua', 'Konstruksi', 'Interior', 'Arsitektur', 'Elektrikal', 'Pipa'];
+
+  useEffect(() => {
+    fetchContractors();
+  }, [category, search]);
+
+  const fetchContractors = async () => {
+    setLoading(true);
+    try {
+      let query = supabase
+        .from('profiles')
+        .select('*')
+        .eq('role', 'contractor');
+
+      if (category !== 'Semua') {
+        query = query.eq('category', category);
+      }
+
+      if (search) {
+        query = query.or(`full_name.ilike.%${search}%,location.ilike.%${search}%`);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+      setContractors(data || []);
+    } catch (err) {
+      console.error('Error fetching contractors:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="pt-28 pb-20 bg-gray-50 min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mb-12">
+          <h1 className="text-5xl mb-4">CARI KONTRAKTOR</h1>
+          <p className="text-gray-500 max-w-2xl">Temukan mitra terbaik untuk mewujudkan proyek impian Anda. Gunakan filter untuk hasil yang lebih spesifik.</p>
+        </div>
+
+        {/* Filters & Search */}
+        <div className="bg-white p-6 rounded-[2.5rem] shadow-sm border border-gray-100 mb-12 flex flex-col lg:flex-row gap-6 items-center">
+          <div className="flex-1 relative w-full">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+            <input 
+              type="text" 
+              placeholder="Cari nama perusahaan atau lokasi..." 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium"
+            />
+          </div>
+          
+          <div className="flex gap-2 overflow-x-auto pb-2 lg:pb-0 w-full lg:w-auto no-scrollbar">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setCategory(cat)}
+                className={`px-6 py-4 rounded-2xl text-sm font-bold whitespace-nowrap transition-all ${
+                  category === cat ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-gray-50 text-gray-400 hover:bg-gray-100'
+                }`}
+              >
+                {cat.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
+          <button className="w-full lg:w-auto px-8 py-4 bg-secondary text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-secondary/90 transition-all">
+            <Filter size={18} />
+            FILTER
+          </button>
+        </div>
+
+        {/* Results Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {loading ? (
+            <div className="col-span-full py-20 flex justify-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+            </div>
+          ) : (
+            <AnimatePresence mode="popLayout">
+              {contractors.map((contractor) => (
+                <motion.div
+                  layout
+                  key={contractor.id}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  className="bg-white rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all border border-gray-100 group"
+                >
+                  <div className="relative h-56">
+                    <img 
+                      src={contractor.avatar_url || `https://picsum.photos/seed/${contractor.id}/400/300`} 
+                      alt={contractor.full_name} 
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      referrerPolicy="no-referrer"
+                    />
+                    <div className="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full flex items-center gap-1 text-sm font-bold">
+                      <Star className="text-yellow-400 fill-yellow-400" size={14} />
+                      {contractor.rating || '0'}
+                    </div>
+                    {contractor.is_verified && (
+                      <div className="absolute bottom-4 left-4 bg-primary text-white px-3 py-1 rounded-full flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider">
+                        <CheckCircle2 size={12} />
+                        Terverifikasi
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-8">
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="text-[10px] text-primary font-bold uppercase tracking-widest">{contractor.category || 'Umum'}</div>
+                      <div className="text-xs font-bold text-secondary">{contractor.price_range || '-'}</div>
+                    </div>
+                    <h3 className="text-2xl mb-4 group-hover:text-primary transition-colors">{contractor.full_name}</h3>
+                    <div className="flex items-center gap-2 text-gray-400 text-sm mb-8">
+                      <MapPin size={16} />
+                      {contractor.location || 'Lokasi tidak tersedia'}
+                    </div>
+                    <div className="flex items-center justify-between pt-6 border-t border-gray-50">
+                      <div className="text-xs text-gray-400">
+                        <span className="text-secondary font-bold">{contractor.reviews_count || '0'}</span> Ulasan
+                      </div>
+                      <Link href={`/project/new?contractor=${contractor.id}`} className="px-6 py-3 bg-secondary text-white rounded-xl text-xs font-bold hover:bg-primary transition-colors flex items-center gap-2">
+                        KONSULTASI <ArrowRight size={14} />
+                      </Link>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          )}
+        </div>
+
+        {!loading && contractors.length === 0 && (
+          <div className="text-center py-20">
+            <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Search className="text-gray-300" size={32} />
+            </div>
+            <h2 className="text-2xl mb-2">TIDAK ADA HASIL</h2>
+            <p className="text-gray-400">Coba gunakan kata kunci atau kategori yang berbeda.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

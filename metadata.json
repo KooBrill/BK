@@ -1,0 +1,9 @@
+{
+  "name": "BangunKarya",
+  "description": "Platform penghubung kontraktor konstruksi terverifikasi dengan pemilik proyek di Indonesia.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}
