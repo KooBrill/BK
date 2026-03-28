@@ -6,6 +6,7 @@ import { Session } from '@supabase/supabase-js';
 import { usePathname, useRouter } from 'next/navigation';
 import { Navbar, Footer } from '@/components/Layout';
 import DashboardLayout from '@/components/DashboardLayout';
+import { Toaster } from 'react-hot-toast';
 
 type Profile = {
   id: string;
@@ -108,6 +109,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
   return (
     <div className="flex flex-col min-h-screen">
+      <Toaster position="top-center" toastOptions={{ className: 'font-bold text-sm' }} />
       <Navbar userType={userProfile?.role as 'admin' | 'contractor' | 'owner' | null | undefined} />
       <main className="flex-grow">
         {children}

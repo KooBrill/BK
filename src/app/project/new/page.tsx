@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { supabase } from '@/lib/supabase';
 import { ArrowLeft, Send, PenTool, CheckCircle2 } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 import Link from 'next/link';
 
 function NewProjectForm() {
@@ -33,7 +34,7 @@ function NewProjectForm() {
       // 1. Check Auth (Must be logged in and Owner)
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
-        alert('Anda harus login terlebih dahulu untuk membuat proyek.');
+        toast.error('Anda harus login terlebih dahulu untuk membuat proyek.');
         router.push('/login');
         return;
       }
@@ -45,7 +46,7 @@ function NewProjectForm() {
         .single();
         
       if (profile?.role !== 'owner') {
-        alert('Hanya Pemilik Proyek yang dapat menugaskan proyek.');
+        toast.error('Hanya Pemilik Proyek yang dapat menugaskan proyek.');
         router.push('/');
         return;
       }
@@ -96,10 +97,10 @@ function NewProjectForm() {
 
       if (error) throw error;
 
-      alert(contractorId ? 'Proyek berhasil dibuat dan langsung ditugaskan ke kontraktor!' : 'Proyek berhasil dibuat!');
-      router.push(`/project/${data.id}`);
+      toast.success(contractorId ? 'Proyek ditugaskan!' : 'Proyek dibuat!');
+      setTimeout(() => router.push(`/project/${data.id}`), 1500);
     } catch (err: any) {
-      alert('Gagal membuat proyek: ' + err.message);
+      toast.error('Gagal membuat proyek: ' + err.message);
     } finally {
       setSubmitting(false);
     }

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Hammer, ArrowLeft, Mail, Lock, User, Phone, CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { supabase } from '@/lib/supabase';
+import { toast } from 'react-hot-toast';
 
 export default function RegisterPage() {
   const [userType, setUserType] = useState<'owner' | 'contractor'>('owner');
@@ -43,8 +44,10 @@ export default function RegisterPage() {
 
       if (authData.user) {
         // Profil database akan di-handle otomatis oleh Supabase Trigger di backend!
-        alert('Pendaftaran berhasil! Silakan cek email Anda untuk verifikasi.');
-        router.push('/login');
+        toast.success('Pendaftaran berhasil! Silakan cek email Anda untuk verifikasi.');
+        setTimeout(() => {
+          router.push('/login');
+        }, 2000);
       }
     } catch (err: any) {
       setError(err.message || 'Gagal mendaftar. Silakan coba lagi.');
