@@ -30,7 +30,6 @@ export default function DashboardLayout({ children, userType }: DashboardLayoutP
     { name: 'Overview', path: '/admin', icon: <LayoutDashboard size={20} /> },
     { name: 'Kontraktor', path: '/admin/contractors', icon: <Users size={20} /> },
     { name: 'Proyek', path: '/admin/projects', icon: <Briefcase size={20} /> },
-    { name: 'Pesan', path: '/chat', icon: <MessageSquare size={20} /> },
     { name: 'Pengaturan', path: '/admin/settings', icon: <Settings size={20} /> },
   ];
 
@@ -38,7 +37,6 @@ export default function DashboardLayout({ children, userType }: DashboardLayoutP
     { name: 'Dashboard', path: '/contractor', icon: <LayoutDashboard size={20} /> },
     { name: 'Proyek Saya', path: '/contractor/projects', icon: <Briefcase size={20} /> },
     { name: 'Permintaan', path: '/contractor/requests', icon: <Bell size={20} /> },
-    { name: 'Pesan', path: '/chat', icon: <MessageSquare size={20} /> },
     { name: 'Profil', path: '/contractor/profile', icon: <Settings size={20} /> },
   ];
 

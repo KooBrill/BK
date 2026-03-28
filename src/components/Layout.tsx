@@ -58,9 +58,6 @@ export function Navbar({ userType }: NavbarProps) {
             
             {userType ? (
               <div className="flex items-center gap-4">
-                <Link href="/chat" className="p-2 text-secondary/70 hover:text-primary transition-colors">
-                  <MessageSquare size={20} />
-                </Link>
                 <Link href={dashboardLink} className="flex items-center gap-2 px-4 py-2 bg-secondary text-white rounded-full text-sm font-medium hover:bg-secondary/90 transition-colors">
                   <LayoutDashboard size={16} />
                   Dashboard
