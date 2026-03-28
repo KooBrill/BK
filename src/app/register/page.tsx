@@ -53,9 +53,9 @@ export default function RegisterPage() {
 
       if (authData.user) {
         // Profil database akan di-handle otomatis oleh Supabase Trigger di backend!
-        toast.success('Pendaftaran berhasil! Silakan cek email Anda untuk verifikasi.');
+        toast.success('Pendaftaran berhasil! Silakan periksa email Anda.');
         setTimeout(() => {
-          router.push('/login');
+          router.push(`/verify?email=${encodeURIComponent(email)}`);
         }, 2000);
       }
     } catch (err: any) {

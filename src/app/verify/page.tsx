@@ -1,48 +1,86 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle2, Loader2, XCircle, KeyRound, ArrowRight } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { toast } from 'react-hot-toast';
 import Link from 'next/link';
 
-export default function VerifyPage() {
-  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
+function VerifyContent() {
+  const [status, setStatus] = useState<'loading' | 'success' | 'error' | 'otp_input'>('loading');
+  const [otp, setOtp] = useState('');
+  const [verifying, setVerifying] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const emailParam = searchParams?.get('email');
 
   useEffect(() => {
     const checkVerification = async () => {
-      // 1. Cek jika URL memiliki pesan error dari Supabase (misal kadaluarsa)
       if (typeof window !== 'undefined') {
         const hash = window.location.hash;
-        if (hash && hash.includes('error_code=')) {
-          setStatus('error');
-          return;
-        }
-      }
-
-      // 2. Cek apakah ada sesi aktif yang berhasil terbangun
-      // Mengambil sesi juga secara otomatis memicu Supabase JS parsing hash di URL
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (session) {
-        setStatus('success');
-      } else {
-        // Beri jeda 1,5 detik karena parsing token dari hash URL mungkin memakan waktu
-        setTimeout(async () => {
-          const { data: { session: delayedSession } } = await supabase.auth.getSession();
-          if (delayedSession) {
+        
+        // 1. Jika ada token hash, berarti user mengklik link dari email
+        if (hash) {
+          if (hash.includes('error_code=')) {
+            setStatus('error');
+            return;
+          }
+          const { data: { session } } = await supabase.auth.getSession();
+          if (session) {
             setStatus('success');
           } else {
-            setStatus('error');
+            setTimeout(async () => {
+              const { data: { session: delayedSession } } = await supabase.auth.getSession();
+              if (delayedSession) {
+                setStatus('success');
+              } else {
+                setStatus('error');
+              }
+            }, 1500);
           }
-        }, 1500);
+        } else {
+          // 2. Jika tidak ada hash, tapi ada email param, berarti user baru daftar dan butuh form OTP
+          if (emailParam) {
+            setStatus('otp_input');
+          } else {
+            // Cek apakah sebenarnya dia sudah login
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) setStatus('success');
+            else router.push('/login');
+          }
+        }
       }
     };
 
     checkVerification();
-  }, [router]);
+  }, [router, emailParam]);
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emailParam || otp.length < 6) return;
+    
+    setVerifying(true);
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: emailParam,
+        token: otp,
+        type: 'signup'
+      });
+
+      if (error) throw error;
+      
+      if (data.session || data.user) {
+        toast.success('Email berhasil divallidasi!');
+        setStatus('success');
+      }
+    } catch (err: any) {
+      toast.error('Kode tidak valid atau kadaluarsa.');
+    } finally {
+      setVerifying(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
@@ -75,22 +113,50 @@ export default function VerifyPage() {
           </div>
         )}
 
-        {status === 'error' && (
+        {status === 'otp_input' && (
           <div className="flex flex-col items-center">
-            <div className="w-20 h-20 bg-red-100 text-red-500 rounded-full flex items-center justify-center mb-6">
-              <XCircle className="w-10 h-10" />
+            <div className="w-20 h-20 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6">
+              <KeyRound className="w-10 h-10" />
             </div>
-            <h1 className="text-2xl font-bold text-secondary mb-2">Verifikasi Gagal</h1>
-            <p className="text-gray-500 mb-8">Tautan verifikasi tidak valid, sudah kadaluarsa, atau Anda mungkin sudah mengkliknya sebelumnya.</p>
-            <Link 
-              href="/login"
-              className="w-full block py-4 bg-gray-100 text-secondary rounded-2xl font-bold text-lg hover:bg-gray-200 transition-all"
-            >
-              KEMBALI KE LOGIN
-            </Link>
+            <h1 className="text-2xl font-bold text-secondary mb-2">Verifikasi Email Anda</h1>
+            <p className="text-gray-500 mb-8 text-sm">
+              Kami telah mengirimkan tautan dan 6 digit kode OTP ke <br/><strong className="text-secondary">{emailParam}</strong>. <br/>
+              Silakan periksa kotak masuk atau spam Anda.
+            </p>
+            
+            <form onSubmit={handleVerifyOtp} className="w-full space-y-4">
+              <input
+                type="text"
+                required
+                maxLength={6}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                placeholder="Masukkan 6 Digit OTP"
+                className="w-full text-center tracking-[0.5em] text-2xl py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary/20 outline-none font-bold"
+              />
+              <button 
+                type="submit"
+                disabled={verifying || otp.length < 6}
+                className="w-full flex items-center justify-center gap-2 py-4 bg-primary text-white rounded-2xl font-bold text-lg hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 disabled:opacity-50"
+              >
+                {verifying ? 'MEMERIKSA KODE...' : 'VERIFIKASI KODE'} <ArrowRight size={20} />
+              </button>
+            </form>
+            
+            <div className="mt-8 text-sm text-gray-400">
+              Menghadapi masalah? <Link href="/login" className="text-primary font-bold hover:underline">Kembali ke Login</Link>
+            </div>
           </div>
         )}
       </motion.div>
     </div>
+  );
+}
+
+export default function VerifyPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><Loader2 className="w-10 h-10 animate-spin text-primary" /></div>}>
+      <VerifyContent />
+    </Suspense>
   );
 }
