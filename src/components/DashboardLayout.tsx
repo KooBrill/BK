@@ -111,7 +111,7 @@ export default function DashboardLayout({ children, userType }: DashboardLayoutP
               <Bell size={22} />
               <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
             </button>
-            <div className="flex items-center gap-3 pl-6 border-l border-gray-100">
+            <Link href={userType === 'admin' ? '/admin/settings' : '/contractor/profile'} className="flex items-center gap-3 pl-6 border-l border-gray-100 hover:opacity-80 transition-opacity cursor-pointer">
               <div className="text-right hidden sm:block">
                 <span className="block text-sm font-bold text-secondary">
                   {userType === 'admin' ? 'Admin Panel' : 'PT Bangun Sejahtera'}
@@ -125,7 +125,7 @@ export default function DashboardLayout({ children, userType }: DashboardLayoutP
                 alt="Profile" 
                 className="w-10 h-10 rounded-full border-2 border-primary/20"
               />
-            </div>
+            </Link>
           </div>
         </header>
 
