@@ -1,0 +1,14 @@
+export default function ContractorProjects() {
+  return (
+    <div className="max-w-6xl mx-auto space-y-6">
+      <h1 className="text-3xl font-display text-secondary">Proyek Saya</h1>
+      <div className="bg-white rounded-[2rem] p-10 border border-gray-100 flex items-center justify-center min-h-[50vh]">
+        <div className="text-center">
+          <div className="text-5xl mb-4">🏆</div>
+          <h2 className="text-xl font-bold text-gray-500">Belum Ada Proyek</h2>
+          <p className="text-gray-400 mt-2">Anda belum memiliki proyek aktif saat ini.</p>
+        </div>
+      </div>
+    </div>
+  );
+}

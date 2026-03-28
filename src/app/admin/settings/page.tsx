@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'react-hot-toast';
 import { User, Phone, Save, ShieldCheck } from 'lucide-react';
-import DashboardLayout from '@/components/DashboardLayout';
 
 export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
@@ -74,7 +73,7 @@ export default function AdminSettingsPage() {
   };
 
   return (
-    <DashboardLayout userType="admin">
+    <>
       <div className="max-w-3xl mx-auto">
         <div className="mb-8">
           <h1 className="text-3xl font-display text-secondary mb-2">Pengaturan Profil</h1>
@@ -165,6 +164,6 @@ export default function AdminSettingsPage() {
           </div>
         )}
       </div>
-    </DashboardLayout>
+    </>
   );
 }
