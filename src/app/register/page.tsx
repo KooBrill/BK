@@ -21,6 +21,15 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (password.length < 8) {
+      toast.error('Kata sandi minimal harus 8 karakter.');
+      return;
+    }
+    if (phone.length < 10) {
+      toast.error('Nomor telepon tidak valid (minimal 10 angka).');
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
@@ -162,6 +171,7 @@ export default function RegisterPage() {
                 <input
                   type="tel"
                   required
+                  minLength={10}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="block w-full pl-11 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-medium"
@@ -179,6 +189,7 @@ export default function RegisterPage() {
                 <input
                   type="password"
                   required
+                  minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="block w-full pl-11 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-medium"
