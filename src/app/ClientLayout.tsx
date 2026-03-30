@@ -40,6 +40,13 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     return () => subscription.unsubscribe();
   }, []);
 
+  // Re-fetch profile on page navigation so name/avatar updates reflect immediately
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) fetchProfile(session.user.id);
+    });
+  }, [pathname]);
+
   const fetchProfile = async (userId: string) => {
     try {
       const { data, error } = await supabase
@@ -93,7 +100,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
   if (isAdminPage) {
     return (
-      <DashboardLayout userType="admin">
+      <DashboardLayout userType="admin" fullName={userProfile?.full_name} avatarUrl={userProfile?.avatar_url}>
         {children}
       </DashboardLayout>
     );
@@ -101,7 +108,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
   if (isContractorPage) {
     return (
-      <DashboardLayout userType="contractor">
+      <DashboardLayout userType="contractor" fullName={userProfile?.full_name} avatarUrl={userProfile?.avatar_url}>
         {children}
       </DashboardLayout>
     );
