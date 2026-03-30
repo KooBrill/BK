@@ -1,22 +1,27 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { Save, User, Briefcase, MapPin, Link as LinkIcon, AlertCircle } from 'lucide-react';
+import { Save, User, Briefcase, Camera, AlertCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { toast } from 'react-hot-toast';
 
 export default function ContractorSettings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState({ text: '', type: '' });
-  
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const [formData, setFormData] = useState({
     full_name: '',
     phone: '',
     category: '',
     avatar_url: '',
-    bio: ''
+    bio: '',
+    location: '',
+    price_range: '',
   });
 
   const router = useRouter();
@@ -28,11 +33,8 @@ export default function ContractorSettings() {
   const fetchProfile = async () => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      
-      if (!session) {
-        router.replace('/login');
-        return;
-      }
+      if (!session) { router.replace('/login'); return; }
+      setUserId(session.user.id);
 
       const { data, error } = await supabase
         .from('profiles')
@@ -48,14 +50,68 @@ export default function ContractorSettings() {
           phone: data.phone || '',
           category: data.category || '',
           avatar_url: data.avatar_url || '',
-          bio: data.bio || ''
+          bio: data.bio || '',
+          location: data.location || '',
+          price_range: data.price_range || '',
         });
       }
     } catch (err: any) {
-      console.error('Error fetching profile:', err);
-      setMessage({ text: 'Gagal memuat profil', type: 'error' });
+      toast.error('Gagal memuat profil');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !userId) return;
+
+    // Validate file type and size (max 2MB)
+    if (!file.type.startsWith('image/')) {
+      toast.error('File harus berupa gambar.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Ukuran foto maksimal 2MB.');
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      const ext = file.name.split('.').pop();
+      const filePath = `${userId}/avatar.${ext}`;
+
+      // Upload to Supabase Storage bucket "avatars"
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      // Add cache-busting param so browser reloads the image
+      const urlWithCacheBust = `${publicUrl}?t=${Date.now()}`;
+
+      // Save to profile
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ avatar_url: publicUrl })
+        .eq('id', userId);
+
+      if (updateError) throw updateError;
+
+      setFormData(prev => ({ ...prev, avatar_url: urlWithCacheBust }));
+      toast.success('Foto profil berhasil diperbarui!');
+    } catch (err: any) {
+      toast.error('Gagal upload foto: ' + err.message);
+    } finally {
+      setUploadingAvatar(false);
+      // Reset input so same file can be re-selected
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
@@ -65,29 +121,26 @@ export default function ContractorSettings() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!userId) return;
     setSaving(true);
-    setMessage({ text: '', type: '' });
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) throw new Error('Anda belum login');
-
       const { error } = await supabase
         .from('profiles')
         .update({
           full_name: formData.full_name,
           phone: formData.phone,
           category: formData.category,
-          avatar_url: formData.avatar_url,
-          bio: formData.bio
+          bio: formData.bio,
+          location: formData.location,
+          price_range: formData.price_range,
         })
-        .eq('id', session.user.id);
+        .eq('id', userId);
 
       if (error) throw error;
-
-      setMessage({ text: 'Profil berhasil diperbarui!', type: 'success' });
+      toast.success('Profil berhasil diperbarui!');
     } catch (err: any) {
-      setMessage({ text: err.message || 'Gagal menyimpan profil', type: 'error' });
+      toast.error(err.message || 'Gagal menyimpan profil');
     } finally {
       setSaving(false);
     }
@@ -106,54 +159,64 @@ export default function ContractorSettings() {
       <div className="flex justify-between items-center bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
         <div>
           <h1 className="text-3xl font-medium tracking-tight uppercase mb-2">PENGATURAN PROFIL</h1>
-          <p className="text-gray-500">Lengkapi profil Anda agar lebih mudah diverifikasi oleh Admin dan dipercaya klien.</p>
+          <p className="text-gray-500">Lengkapi profil Anda agar lebih mudah diverifikasi dan dipercaya klien.</p>
         </div>
         <Link href="/contractor" className="px-6 py-3 text-sm font-bold bg-gray-100 text-secondary hover:bg-gray-200 rounded-xl transition-colors">
-          KEMBALI KE DASHBOARD
+          KEMBALI
         </Link>
       </div>
 
-      {message.text && (
-        <div className={`p-4 rounded-2xl flex items-center gap-3 font-medium ${message.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
-          <AlertCircle size={20} />
-          {message.text}
-        </div>
-      )}
-
-      <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden p-8">
+      <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-8">
         <form onSubmit={handleSubmit} className="space-y-8">
-          
           <div className="flex flex-col md:flex-row gap-8">
-            {/* Left Col - Avatar Preview */}
-            <div className="md:w-1/3 flex flex-col items-center space-y-4">
-              <div className="w-40 h-40 bg-gray-100 rounded-full border-4 border-white shadow-xl overflow-hidden flex items-center justify-center text-gray-400">
-                {formData.avatar_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={formData.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
-                ) : (
-                  <User size={64} />
-                )}
-              </div>
-              <div className="w-full">
-                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Link Foto Profil (URL)</label>
-                <div className="relative">
-                  <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                  <input
-                    type="url"
-                    name="avatar_url"
-                    value={formData.avatar_url}
-                    onChange={handleChange}
-                    placeholder="https://contoh.com/foto.jpg"
-                    className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm font-medium"
-                  />
+
+            {/* Avatar Upload */}
+            <div className="md:w-1/3 flex flex-col items-center gap-4">
+              <div className="relative group">
+                <div className="w-40 h-40 bg-gray-100 rounded-full border-4 border-white shadow-xl overflow-hidden flex items-center justify-center text-gray-400">
+                  {uploadingAvatar ? (
+                    <Loader2 className="animate-spin text-primary" size={40} />
+                  ) : formData.avatar_url ? (
+                    <img src={formData.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    <User size={64} />
+                  )}
                 </div>
-                <p className="text-[10px] text-gray-400 mt-2">*Gunakan link gambar langsung untuk sementara.</p>
+                {/* Overlay click to upload */}
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploadingAvatar}
+                  className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <Camera className="text-white" size={28} />
+                  <span className="text-white text-xs font-bold">GANTI FOTO</span>
+                </button>
               </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAvatarChange}
+              />
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadingAvatar}
+                className="px-5 py-2 bg-gray-100 text-secondary rounded-xl text-xs font-bold hover:bg-gray-200 transition-colors disabled:opacity-50 flex items-center gap-2"
+              >
+                <Camera size={16} />
+                {uploadingAvatar ? 'MENGUPLOAD...' : 'UPLOAD FOTO'}
+              </button>
+              <p className="text-[10px] text-gray-400 text-center">JPG, PNG, WebP. Maks 2MB.</p>
             </div>
 
-            {/* Right Col - Form Fields */}
-            <div className="md:w-2/3 space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Form Fields */}
+            <div className="md:w-2/3 space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                   <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Nama Lengkap / Perusahaan</label>
                   <input
@@ -173,6 +236,31 @@ export default function ContractorSettings() {
                     value={formData.phone}
                     onChange={handleChange}
                     required
+                    className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm font-medium"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Lokasi</label>
+                  <input
+                    type="text"
+                    name="location"
+                    value={formData.location}
+                    onChange={handleChange}
+                    placeholder="Cth: Jakarta Selatan"
+                    className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Range Harga</label>
+                  <input
+                    type="text"
+                    name="price_range"
+                    value={formData.price_range}
+                    onChange={handleChange}
+                    placeholder="Cth: Rp 50jt - 500jt"
                     className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm font-medium"
                   />
                 </div>
@@ -200,17 +288,16 @@ export default function ContractorSettings() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Deskripsi / Bio Singkat</label>
+                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Bio / Deskripsi</label>
                 <textarea
                   name="bio"
                   value={formData.bio}
                   onChange={handleChange}
                   rows={4}
-                  placeholder="Ceritakan tentang layanan Anda, pengalaman, dan keunggulan kompetitif..."
+                  placeholder="Ceritakan tentang layanan, pengalaman, dan keunggulan Anda..."
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm font-medium resize-none"
                 />
               </div>
-
             </div>
           </div>
 
@@ -218,18 +305,12 @@ export default function ContractorSettings() {
             <button
               type="submit"
               disabled={saving}
-              className="px-8 py-4 bg-primary text-white font-bold rounded-2xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-8 py-4 bg-primary text-white font-bold rounded-2xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 disabled:opacity-50 flex items-center gap-2"
             >
               {saving ? (
-                <>
-                  <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
-                  MENYIMPAN...
-                </>
+                <><Loader2 className="animate-spin" size={20} /> MENYIMPAN...</>
               ) : (
-                <>
-                  <Save size={20} />
-                  SIMPAN PERUBAHAN
-                </>
+                <><Save size={20} /> SIMPAN PERUBAHAN</>
               )}
             </button>
           </div>

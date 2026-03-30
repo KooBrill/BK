@@ -79,7 +79,7 @@ export default function ContractorDashboard() {
           <p className="text-gray-500">Berikut adalah ringkasan proyek dan performa Anda hari ini.</p>
         </div>
         <div className="flex gap-4">
-          <Link href="/contractor/settings" className="px-8 py-4 bg-gray-100 text-secondary rounded-2xl font-bold hover:bg-gray-200 transition-all hidden md:block">
+          <Link href="/contractor/profile" className="px-8 py-4 bg-gray-100 text-secondary rounded-2xl font-bold hover:bg-gray-200 transition-all hidden md:block">
             PENGATURAN PROFIL
           </Link>
           <Link href="/contractor/projects" className="px-8 py-4 bg-primary text-white rounded-2xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all">

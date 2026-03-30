@@ -1,7 +1,9 @@
 'use client';
 import { ReactNode, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabase';
+import { Toaster } from 'react-hot-toast';
 
 import { 
   LayoutDashboard, 
@@ -20,11 +22,19 @@ import {
 interface DashboardLayoutProps {
   children: ReactNode;
   userType: 'admin' | 'contractor';
+  avatarUrl?: string;
+  fullName?: string;
 }
 
-export default function DashboardLayout({ children, userType }: DashboardLayoutProps) {
+export default function DashboardLayout({ children, userType, avatarUrl, fullName }: DashboardLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    router.push('/');
+  };
 
   const adminLinks = [
     { name: 'Overview', path: '/admin', icon: <LayoutDashboard size={20} /> },
@@ -44,6 +54,7 @@ export default function DashboardLayout({ children, userType }: DashboardLayoutP
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
+      <Toaster position="top-center" toastOptions={{ className: 'font-bold text-sm' }} />
       {/* Sidebar */}
       <aside className={`
         fixed inset-y-0 left-0 z-50 w-72 bg-secondary text-white transition-transform duration-300 transform
@@ -77,7 +88,7 @@ export default function DashboardLayout({ children, userType }: DashboardLayoutP
           </nav>
 
           <div className="p-4 border-t border-white/5">
-            <button className="flex items-center gap-4 w-full px-4 py-4 rounded-2xl text-white/60 hover:bg-red-500/10 hover:text-red-500 transition-all font-medium">
+            <button className="flex items-center gap-4 w-full px-4 py-4 rounded-2xl text-white/60 hover:bg-red-500/10 hover:text-red-500 transition-all font-medium" onClick={handleLogout}>
               <LogOut size={20} />
               Keluar
             </button>
@@ -114,17 +125,19 @@ export default function DashboardLayout({ children, userType }: DashboardLayoutP
             <Link href={userType === 'admin' ? '/admin/settings' : '/contractor/profile'} className="flex items-center gap-3 pl-6 border-l border-gray-100 hover:opacity-80 transition-opacity cursor-pointer">
               <div className="text-right hidden sm:block">
                 <span className="block text-sm font-bold text-secondary">
-                  {userType === 'admin' ? 'Admin Panel' : 'PT Bangun Sejahtera'}
+                  {fullName ? fullName : (userType === 'admin' ? 'Admin Panel' : 'PT Bangun Sejahtera')}
                 </span>
                 <span className="block text-xs text-gray-400">
                   {userType === 'admin' ? 'Super Admin' : 'Kontraktor Utama'}
                 </span>
               </div>
-              <img 
-                src={userType === 'admin' ? 'https://i.pravatar.cc/150?u=admin' : 'https://i.pravatar.cc/150?u=contractor'} 
-                alt="Profile" 
-                className="w-10 h-10 rounded-full border-2 border-primary/20"
-              />
+              <div className="w-10 h-10 rounded-full border-2 border-primary/20 overflow-hidden flex justify-center items-center bg-gray-100 text-primary font-bold">
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+                ) : (
+                  (fullName?.charAt(0) || 'U').toUpperCase()
+                )}
+              </div>
             </Link>
           </div>
         </header>

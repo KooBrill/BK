@@ -306,7 +306,7 @@ export default function ProjectDetail() {
                     </div>
                   </div>
                 </div>
-                <Link href={`/contractors`} className="w-full py-4 bg-gray-50 text-secondary rounded-2xl font-bold text-sm hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2">
+                <Link href={`/contractors/${project.contractor_id}`} className="w-full py-4 bg-gray-50 text-secondary rounded-2xl font-bold text-sm hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2">
                   LIHAT PROFIL <ChevronRight size={16} />
                 </Link>
               </>

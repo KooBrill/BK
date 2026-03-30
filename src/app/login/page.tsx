@@ -52,7 +52,7 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/verify`,
+          redirectTo: `${typeof window !== 'undefined' ? window.location.origin : ''}/verify`,
         },
       });
       if (error) throw error;

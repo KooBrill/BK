@@ -134,7 +134,7 @@ export default function ContractorList() {
                       <div className="text-xs text-gray-400">
                         <span className="text-secondary font-bold">{contractor.reviews_count || '0'}</span> Ulasan
                       </div>
-                      <Link href={`/project/new?contractor=${contractor.id}`} className="px-6 py-3 bg-secondary text-white rounded-xl text-xs font-bold hover:bg-primary transition-colors flex items-center gap-2">
+                      <Link href={`/contractors/${contractor.id}`} className="px-6 py-3 bg-secondary text-white rounded-xl text-xs font-bold hover:bg-primary transition-colors flex items-center gap-2">
                         KONSULTASI <ArrowRight size={14} />
                       </Link>
                     </div>

@@ -39,7 +39,7 @@ export default function RegisterPage() {
         email,
         password,
         options: {
-          emailRedirectTo: 'https://muimsa.tech/verify',
+          emailRedirectTo: `${typeof window !== 'undefined' ? window.location.origin : ''}/verify`,
           data: {
             first_name: firstName,
             last_name: lastName,
@@ -71,7 +71,7 @@ export default function RegisterPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: 'https://muimsa.tech/verify',
+          redirectTo: `${typeof window !== 'undefined' ? window.location.origin : ''}/verify`,
         },
       });
       if (error) throw error;
