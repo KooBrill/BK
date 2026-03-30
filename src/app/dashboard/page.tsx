@@ -3,8 +3,42 @@ import { useState, useEffect } from 'react';
 import { Plus, Clock, CheckCircle2, AlertCircle, ArrowRight, Calendar, MapPin, Hammer } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-
 import { supabase } from '@/lib/supabase';
+import OnboardingTour from '@/components/OnboardingTour';
+
+const ownerSteps = [
+  {
+    icon: '👋',
+    title: 'Selamat Datang di BangunKarya!',
+    description: 'Platform terpercaya untuk menghubungkan Anda dengan kontraktor konstruksi profesional dan terverifikasi di seluruh Indonesia.',
+  },
+  {
+    icon: '🔍',
+    title: 'Cari Kontraktor',
+    description: 'Temukan kontraktor terbaik sesuai kebutuhan Anda di menu "Cari Kontraktor". Filter berdasarkan kategori, lokasi, dan lihat portofolio hasil kerja mereka.',
+  },
+  {
+    icon: '📋',
+    title: 'Buat Proyek',
+    description: 'Klik tombol "Mulai Proyek Baru" untuk membuat proyek. Isi detail seperti judul, lokasi, anggaran, dan deadline. Proyek Anda akan langsung bisa dilihat kontraktor.',
+  },
+  {
+    icon: '🤝',
+    title: 'Tugaskan Kontraktor',
+    description: 'Setelah proyek dibuat, Anda bisa menugaskan kontraktor terverifikasi langsung dari halaman detail proyek. Atau konsultasi langsung dari profil kontraktor.',
+  },
+  {
+    icon: '📊',
+    title: 'Pantau Progress',
+    description: 'Pantau perkembangan proyek secara real-time dari dashboard ini. Lihat progress, anggaran, dan komunikasikan langsung dengan kontraktor via fitur Chat.',
+  },
+  {
+    icon: '⭐',
+    title: 'Beri Ulasan',
+    description: 'Setelah proyek selesai, jangan lupa beri ulasan dan rating untuk kontraktor Anda. Ulasan Anda membantu pengguna lain menemukan kontraktor terbaik!',
+  },
+];
+
 
 export default function OwnerDashboard() {
   const [projects, setProjects] = useState<any[]>([]);
@@ -109,6 +143,7 @@ export default function OwnerDashboard() {
 
   return (
     <div className="pt-28 pb-20 bg-gray-50 min-h-screen relative">
+      <OnboardingTour tourKey="onboarding_owner" steps={ownerSteps} />
       
       {/* Create Project Modal */}
       {isModalOpen && (

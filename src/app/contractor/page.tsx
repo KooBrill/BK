@@ -3,8 +3,42 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Briefcase, MessageSquare, Star, DollarSign, Clock, CheckCircle2, ArrowRight, MapPin, Hammer, User } from 'lucide-react';
 import Link from 'next/link';
-
 import { supabase } from '@/lib/supabase';
+import OnboardingTour from '@/components/OnboardingTour';
+
+const contractorSteps = [
+  {
+    icon: '👋',
+    title: 'Selamat Datang, Kontraktor!',
+    description: 'Selamat bergabung di BangunKarya! Platform ini menghubungkan Anda dengan pemilik proyek yang membutuhkan keahlian konstruksi Anda.',
+  },
+  {
+    icon: '📝',
+    title: 'Lengkapi Profil Anda',
+    description: 'Langkah pertama: lengkapi profil Anda di menu "Profil". Tambahkan foto, kategori spesialisasi, lokasi, dan bio. Profil lengkap lebih mudah dipercaya klien.',
+  },
+  {
+    icon: '🖼️',
+    title: 'Upload Foto Portfolio',
+    description: 'Di halaman Profil, scroll ke bawah untuk upload foto hasil pekerjaan Anda. Portfolio yang menarik meningkatkan peluang mendapat proyek baru!',
+  },
+  {
+    icon: '✅',
+    title: 'Proses Verifikasi',
+    description: 'Setelah profil lengkap, Admin akan memverifikasi akun Anda. Kontraktor terverifikasi mendapat badge khusus dan lebih dipercaya oleh pemilik proyek.',
+  },
+  {
+    icon: '📬',
+    title: 'Terima Permintaan Proyek',
+    description: 'Cek menu "Permintaan" secara berkala. Di sana Anda bisa melihat proyek yang ditawarkan klien, lalu terima atau tolak sesuai kapasitas Anda.',
+  },
+  {
+    icon: '📈',
+    title: 'Update Progress Proyek',
+    description: 'Untuk setiap proyek aktif, selalu update progress pengerjaan agar klien bisa memantau. Ini meningkatkan kepercayaan dan rating Anda di platform.',
+  },
+];
+
 
 export default function ContractorDashboard() {
   const [projects, setProjects] = useState<any[]>([]);
@@ -73,6 +107,7 @@ export default function ContractorDashboard() {
 
   return (
     <div className="space-y-8">
+      <OnboardingTour tourKey="onboarding_contractor" steps={contractorSteps} />
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl mb-2 uppercase tracking-tight">HALO, {profile?.full_name || 'KONTRAKTOR'}!</h1>
