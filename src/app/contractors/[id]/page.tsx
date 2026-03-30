@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, MapPin, Star, CheckCircle2, MessageSquare, Hammer, Send, Loader2 } from 'lucide-react';
+import { ArrowLeft, MapPin, Star, CheckCircle2, MessageSquare, Hammer, Send, Loader2, ZoomIn, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -14,10 +14,12 @@ export default function ContractorDetail() {
 
   const [contractor, setContractor] = useState<any>(null);
   const [reviews, setReviews] = useState<any[]>([]);
+  const [portfolio, setPortfolio] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [currentUserRole, setCurrentUserRole] = useState<string | null>(null);
   const [existingReview, setExistingReview] = useState<any>(null);
+  const [lightbox, setLightbox] = useState<any>(null);
 
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
   const [submitting, setSubmitting] = useState(false);
@@ -30,43 +32,27 @@ export default function ContractorDetail() {
   const fetchAll = async () => {
     setLoading(true);
     try {
-      // Get current user
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
         setCurrentUser(session.user);
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', session.user.id)
-          .single();
+        const { data: profile } = await supabase.from('profiles').select('role').eq('id', session.user.id).single();
         setCurrentUserRole(profile?.role || null);
       }
 
-      // Fetch contractor
-      const { data: contractorData, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', id)
-        .eq('role', 'contractor')
-        .single();
+      const [{ data: contractorData, error }, { data: reviewsData }, { data: portfolioData }] = await Promise.all([
+        supabase.from('profiles').select('*').eq('id', id).eq('role', 'contractor').single(),
+        supabase.from('reviews').select('*, profiles!owner_id(full_name, avatar_url)').eq('contractor_id', id).order('created_at', { ascending: false }),
+        supabase.from('portfolio').select('*').eq('contractor_id', id).order('created_at', { ascending: false }),
+      ]);
+
       if (error) throw error;
       setContractor(contractorData);
-
-      // Fetch reviews
-      const { data: reviewsData } = await supabase
-        .from('reviews')
-        .select('*, profiles!owner_id(full_name, avatar_url)')
-        .eq('contractor_id', id)
-        .order('created_at', { ascending: false });
       setReviews(reviewsData || []);
+      setPortfolio(portfolioData || []);
 
-      // Check if current user already reviewed
       if (session) {
         const existing = reviewsData?.find(r => r.owner_id === session.user.id);
-        if (existing) {
-          setExistingReview(existing);
-          setReviewForm({ rating: existing.rating, comment: existing.comment });
-        }
+        if (existing) { setExistingReview(existing); setReviewForm({ rating: existing.rating, comment: existing.comment }); }
       }
     } catch (err) {
       console.error('Error:', err);
@@ -129,6 +115,36 @@ export default function ContractorDetail() {
 
   return (
     <div className="pt-24 min-h-screen bg-gray-50">
+      {/* Lightbox */}
+      <AnimatePresence>
+        {lightbox && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+            onClick={() => setLightbox(null)}
+          >
+            <button className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors" onClick={() => setLightbox(null)}>
+              <X size={32} />
+            </button>
+            <motion.img
+              initial={{ scale: 0.9 }}
+              animate={{ scale: 1 }}
+              src={lightbox.image_url}
+              alt={lightbox.title}
+              className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            />
+            {lightbox.title && (
+              <div className="absolute bottom-8 left-1/2 -translate-x-1/2 bg-black/60 text-white px-6 py-2 rounded-full text-sm font-medium">
+                {lightbox.title}
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <button onClick={() => router.back()} className="inline-flex items-center gap-2 text-gray-400 hover:text-primary transition-colors mb-8 group">
           <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
@@ -190,6 +206,38 @@ export default function ContractorDetail() {
                 <p className="italic text-gray-400">Kontraktor ini belum menambahkan deskripsi.</p>
               )}
             </section>
+
+            {/* Portfolio Section */}
+            {portfolio.length > 0 && (
+              <section className="bg-white rounded-[3rem] border border-gray-100 p-10 shadow-sm">
+                <h2 className="text-2xl mb-8 font-medium uppercase tracking-tight">
+                  FOTO PORTFOLIO
+                  <span className="ml-3 text-sm font-bold text-gray-400">({portfolio.length})</span>
+                </h2>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {portfolio.map((item, i) => (
+                    <motion.div
+                      key={item.id}
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: i * 0.05 }}
+                      className="relative group aspect-square rounded-2xl overflow-hidden bg-gray-100 cursor-pointer"
+                      onClick={() => setLightbox(item)}
+                    >
+                      <img src={item.image_url} alt={item.title || 'Portfolio'} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <ZoomIn className="text-white" size={28} />
+                      </div>
+                      {item.title && (
+                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                          <p className="text-white text-xs font-medium truncate">{item.title}</p>
+                        </div>
+                      )}
+                    </motion.div>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Reviews Section */}
             <section className="bg-white rounded-[3rem] border border-gray-100 p-10 shadow-sm">
