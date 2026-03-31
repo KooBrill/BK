@@ -61,12 +61,12 @@ export default function DashboardLayout({ children, userType, avatarUrl, fullNam
 
       let query;
       if (userType === 'contractor') {
-        // Notif untuk kontraktor: proyek baru yang ditugaskan (status planning)
+        // Notif untuk kontraktor: proyek baru yang menunggu konfirmasi
         query = supabase
           .from('projects')
           .select('id, title, status, created_at, profiles!owner_id(full_name)')
           .eq('contractor_id', session.user.id)
-          .eq('status', 'planning')
+          .eq('status', 'pending_contractor')
           .order('created_at', { ascending: false })
           .limit(5);
       } else {

@@ -128,6 +128,8 @@ export default function OwnerDashboard() {
       case 'on_progress': return 'text-blue-500 bg-blue-50';
       case 'completed': return 'text-green-500 bg-green-50';
       case 'planning': return 'text-orange-500 bg-orange-50';
+      case 'pending_contractor': return 'text-yellow-600 bg-yellow-50';
+      case 'cancelled': return 'text-red-500 bg-red-50';
       default: return 'text-gray-500 bg-gray-50';
     }
   };
@@ -137,6 +139,8 @@ export default function OwnerDashboard() {
       case 'on_progress': return 'Berjalan';
       case 'completed': return 'Selesai';
       case 'planning': return 'Perencanaan';
+      case 'pending_contractor': return 'Menunggu Konfirmasi';
+      case 'cancelled': return 'Dibatalkan';
       default: return status;
     }
   };

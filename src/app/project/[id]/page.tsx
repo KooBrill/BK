@@ -81,9 +81,9 @@ export default function ProjectDetail() {
     setAssigning(true);
     try {
       const { error } = await supabase.from('projects')
-        .update({ contractor_id: selectedContractor, status: 'on_progress' }).eq('id', id);
+        .update({ contractor_id: selectedContractor, status: 'pending_contractor' }).eq('id', id);
       if (error) throw error;
-      toast.success('Kontraktor berhasil ditugaskan!');
+      toast.success('Permintaan dikirim! Menunggu konfirmasi kontraktor.');
       setIsAssignModalOpen(false);
       fetchAll();
     } catch (err: any) {
@@ -153,6 +153,8 @@ export default function ProjectDetail() {
     switch (status) {
       case 'on_progress': return 'bg-blue-50 text-blue-600';
       case 'completed': return 'bg-green-50 text-green-600';
+      case 'pending_contractor': return 'bg-yellow-50 text-yellow-600';
+      case 'cancelled': return 'bg-red-50 text-red-600';
       default: return 'bg-orange-50 text-orange-600';
     }
   };
@@ -162,12 +164,15 @@ export default function ProjectDetail() {
       case 'on_progress': return 'Berjalan';
       case 'completed': return 'Selesai';
       case 'planning': return 'Perencanaan';
+      case 'pending_contractor': return 'Menunggu Konfirmasi';
+      case 'cancelled': return 'Dibatalkan';
       default: return status;
     }
   };
 
   const isContractor = currentUser?.id === project?.contractor_id;
   const isOwner = currentUser?.id === project?.owner_id;
+  const isPendingContractor = project?.status === 'pending_contractor';
 
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -455,6 +460,11 @@ export default function ProjectDetail() {
                     </div>
                   </div>
                 </div>
+                {isPendingContractor && isOwner && (
+                  <div className="mb-4 p-3 bg-yellow-50 border border-yellow-100 rounded-2xl text-xs font-medium text-yellow-700 flex items-center gap-2">
+                    <span>⏳</span> Menunggu konfirmasi dari kontraktor...
+                  </div>
+                )}
                 <Link href={`/contractors/${project.contractor_id}`}
                   className="w-full py-4 bg-gray-50 text-secondary rounded-2xl font-bold text-sm hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2">
                   LIHAT PROFIL <ChevronRight size={16} />

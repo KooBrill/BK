@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Bell, MapPin, Calendar, ArrowRight, CheckCircle2, XCircle } from 'lucide-react';
+import { Bell, MapPin, Calendar, ArrowRight, CheckCircle2, XCircle, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'react-hot-toast';
@@ -14,17 +14,17 @@ export default function ContractorRequests() {
     fetchRequests();
   }, []);
 
-  // "Requests" = projects in planning status assigned to this contractor
   const fetchRequests = async () => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
+      // Fetch proyek yang menunggu konfirmasi kontraktor ini
       const { data, error } = await supabase
         .from('projects')
-        .select('*, profiles!owner_id(full_name, phone)')
+        .select('*, profiles!owner_id(full_name, avatar_url, phone)')
         .eq('contractor_id', session.user.id)
-        .eq('status', 'planning')
+        .eq('status', 'pending_contractor')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -44,16 +44,17 @@ export default function ContractorRequests() {
         .eq('id', projectId);
 
       if (error) throw error;
-      toast.success('Permintaan proyek diterima!');
+      toast.success('Proyek diterima! Selamat bekerja 💪');
       fetchRequests();
     } catch (err: any) {
-      toast.error('Gagal menerima permintaan: ' + err.message);
+      toast.error('Gagal menerima: ' + err.message);
     }
   };
 
-  const handleDecline = async (projectId: string) => {
-    if (!confirm('Yakin ingin menolak permintaan proyek ini?')) return;
+  const handleDecline = async (projectId: string, ownerName: string) => {
+    if (!confirm(`Yakin ingin menolak proyek dari ${ownerName}?`)) return;
     try {
+      // Kembalikan ke planning, lepas contractor_id
       const { error } = await supabase
         .from('projects')
         .update({ contractor_id: null, status: 'planning' })
@@ -63,13 +64,20 @@ export default function ContractorRequests() {
       toast.success('Permintaan proyek ditolak.');
       fetchRequests();
     } catch (err: any) {
-      toast.error('Gagal menolak permintaan: ' + err.message);
+      toast.error('Gagal menolak: ' + err.message);
     }
   };
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      <h1 className="text-3xl font-medium uppercase tracking-tight">Permintaan Proyek</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-medium uppercase tracking-tight">Permintaan Proyek</h1>
+        {projects.length > 0 && (
+          <span className="px-4 py-1.5 bg-primary text-white text-xs font-bold rounded-full">
+            {projects.length} menunggu
+          </span>
+        )}
+      </div>
 
       {loading ? (
         <div className="bg-white rounded-[2rem] p-20 border border-gray-100 flex justify-center">
@@ -80,7 +88,7 @@ export default function ContractorRequests() {
           <div className="text-center">
             <Bell className="text-gray-200 mx-auto mb-4" size={48} />
             <h2 className="text-xl font-bold text-gray-500">Kotak Masuk Kosong</h2>
-            <p className="text-gray-400 mt-2">Belum ada klien yang mengirim permintaan estimasi proyek.</p>
+            <p className="text-gray-400 mt-2">Belum ada klien yang mengirim permintaan proyek.</p>
           </div>
         </div>
       ) : (
@@ -90,18 +98,39 @@ export default function ContractorRequests() {
               key={project.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-[2rem] border border-gray-100 p-8"
+              className="bg-white rounded-[2rem] border border-gray-100 p-8 shadow-sm"
             >
+              {/* Badge status */}
+              <div className="flex items-center gap-2 mb-4">
+                <span className="flex items-center gap-1.5 px-3 py-1 bg-yellow-50 text-yellow-600 text-[10px] font-bold rounded-full uppercase tracking-wider">
+                  <Clock size={11} /> Menunggu Konfirmasi Anda
+                </span>
+              </div>
+
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div className="flex-1">
-                  <p className="text-xs font-bold text-primary uppercase tracking-widest mb-1">
-                    Dari: {project.profiles?.full_name || 'Pemilik Proyek'}
-                  </p>
-                  <h3 className="text-xl mb-3">{project.title}</h3>
+                  {/* Owner info */}
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-8 h-8 rounded-full bg-gray-100 overflow-hidden flex items-center justify-center font-bold text-primary text-sm">
+                      {project.profiles?.avatar_url
+                        ? <img src={project.profiles.avatar_url} alt="" className="w-full h-full object-cover" />
+                        : project.profiles?.full_name?.charAt(0) || '?'}
+                    </div>
+                    <span className="text-xs font-bold text-primary uppercase tracking-widest">
+                      Dari: {project.profiles?.full_name || 'Pemilik Proyek'}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-medium mb-2">{project.title}</h3>
                   <p className="text-sm text-gray-500 mb-4 line-clamp-2">{project.description || 'Tidak ada deskripsi.'}</p>
+
                   <div className="flex flex-wrap gap-4 text-sm text-gray-400">
-                    {project.location && <span className="flex items-center gap-1"><MapPin size={14} /> {project.location}</span>}
-                    {project.deadline && <span className="flex items-center gap-1"><Calendar size={14} /> {new Date(project.deadline).toLocaleDateString('id-ID')}</span>}
+                    {project.location && (
+                      <span className="flex items-center gap-1"><MapPin size={14} /> {project.location}</span>
+                    )}
+                    {project.deadline && (
+                      <span className="flex items-center gap-1"><Calendar size={14} /> {new Date(project.deadline).toLocaleDateString('id-ID')}</span>
+                    )}
                     {project.budget && (
                       <span className="font-bold text-secondary">
                         {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', notation: 'compact' }).format(project.budget)}
@@ -109,22 +138,22 @@ export default function ContractorRequests() {
                     )}
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
+
+                <div className="flex items-center gap-3 shrink-0">
                   <button
-                    onClick={() => handleDecline(project.id)}
-                    className="p-3 bg-red-50 text-red-500 rounded-2xl hover:bg-red-100 transition-all"
-                    title="Tolak"
+                    onClick={() => handleDecline(project.id, project.profiles?.full_name)}
+                    className="flex items-center gap-2 px-5 py-3 bg-red-50 text-red-500 rounded-2xl hover:bg-red-100 transition-all font-bold text-sm"
                   >
-                    <XCircle size={22} />
+                    <XCircle size={18} /> TOLAK
                   </button>
                   <button
                     onClick={() => handleAccept(project.id)}
-                    className="px-6 py-3 bg-primary text-white rounded-2xl font-bold text-sm hover:bg-primary/90 transition-all flex items-center gap-2 shadow-lg shadow-primary/20"
+                    className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-2xl font-bold text-sm hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"
                   >
                     <CheckCircle2 size={18} /> TERIMA
                   </button>
                   <Link href={`/project/${project.id}`} className="p-3 bg-gray-100 text-secondary rounded-2xl hover:bg-secondary hover:text-white transition-all">
-                    <ArrowRight size={22} />
+                    <ArrowRight size={20} />
                   </Link>
                 </div>
               </div>
