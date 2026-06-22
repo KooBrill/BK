@@ -44,17 +44,20 @@ export function Navbar({ userType }: NavbarProps) {
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.path}
-                href={link.path}
-                className={`text-sm font-medium transition-colors hover:text-primary ${
-                  pathname === link.path ? 'text-primary' : 'text-secondary/70'
-                }`}
-              >
-                {link.name}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const isActive = pathname === link.path || (link.path !== '/' && pathname.startsWith(link.path));
+              return (
+                <Link
+                  key={link.path}
+                  href={link.path}
+                  className={`text-sm font-medium transition-colors hover:text-primary ${
+                    isActive ? 'text-primary' : 'text-secondary/70'
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              );
+            })}
             
             {userType ? (
               <div className="flex items-center gap-4">
@@ -104,16 +107,21 @@ export function Navbar({ userType }: NavbarProps) {
             className="md:hidden bg-white border-b border-gray-100 overflow-hidden"
           >
             <div className="px-4 pt-2 pb-6 space-y-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.path}
-                  href={link.path}
-                  onClick={() => setIsOpen(false)}
-                  className="block px-3 py-4 text-base font-medium text-secondary hover:text-primary border-b border-gray-50"
-                >
-                  {link.name}
-                </Link>
-              ))}
+              {navLinks.map((link) => {
+                const isActive = pathname === link.path || (link.path !== '/' && pathname.startsWith(link.path));
+                return (
+                  <Link
+                    key={link.path}
+                    href={link.path}
+                    onClick={() => setIsOpen(false)}
+                    className={`block px-3 py-4 text-base font-medium border-b border-gray-50 ${
+                      isActive ? 'text-primary' : 'text-secondary hover:text-primary'
+                    }`}
+                  >
+                    {link.name}
+                  </Link>
+                );
+              })}
               <div className="pt-4 flex flex-col gap-3">
                 {userType ? (
                   <>
