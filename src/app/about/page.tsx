@@ -8,8 +8,7 @@ export default function AboutPage() {
   const [stats, setStats] = useState({
     projectsCompleted: 0,
     activeContractors: 0,
-    citiesCovered: 45, // Static atau dari config
-    satisfaction: 98, // Static atau dari config
+    citiesCovered: 0,
   });
 
   useEffect(() => {
@@ -118,10 +117,42 @@ export default function AboutPage() {
                   referrerPolicy="no-referrer"
                 />
               </div>
-              <div className="absolute -bottom-10 -left-10 bg-primary p-10 rounded-[2.5rem] shadow-xl text-white">
-                <div className="text-5xl font-display mb-1">10+</div>
-                <div className="text-xs font-bold uppercase tracking-widest">Tahun Pengalaman</div>
-              </div>
+              {/* Mini Stats Badges with Floating Animation */}
+              <motion.div 
+                className="absolute -bottom-10 -left-10 bg-primary p-8 rounded-[2.5rem] shadow-xl text-white"
+                animate={{ 
+                  y: [0, -8, 0],
+                  rotate: [-1, 1, -1]
+                }}
+                transition={{ 
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              >
+                <div className="text-5xl font-display mb-1">
+                  {stats.activeContractors > 0 ? `${stats.activeContractors}+` : '0+'}
+                </div>
+                <div className="text-xs font-bold uppercase tracking-widest">Kontraktor Terverifikasi</div>
+              </motion.div>
+              <motion.div 
+                className="absolute -top-10 -right-10 bg-secondary p-8 rounded-[2.5rem] shadow-xl text-white"
+                animate={{ 
+                  y: [0, 8, 0],
+                  rotate: [1, -1, 1]
+                }}
+                transition={{ 
+                  duration: 3.5,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: 0.5
+                }}
+              >
+                <div className="text-5xl font-display mb-1">
+                  {stats.citiesCovered > 0 ? `${stats.citiesCovered}+` : '0+'}
+                </div>
+                <div className="text-xs font-bold uppercase tracking-widest">Kota di Indonesia</div>
+              </motion.div>
             </div>
           </div>
         </div>
@@ -156,7 +187,7 @@ export default function AboutPage() {
       {/* Stats Section */}
       <section className="py-24 bg-secondary text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
             <div>
               <div className="text-5xl md:text-7xl font-display text-primary mb-2">
                 {stats.projectsCompleted > 0 ? `${(stats.projectsCompleted / 1000).toFixed(1)}k+` : '0'}
@@ -172,10 +203,6 @@ export default function AboutPage() {
             <div>
               <div className="text-5xl md:text-7xl font-display text-primary mb-2">{stats.citiesCovered}+</div>
               <div className="text-xs font-bold uppercase tracking-widest text-white/40">Kota Terjangkau</div>
-            </div>
-            <div>
-              <div className="text-5xl md:text-7xl font-display text-primary mb-2">{stats.satisfaction}%</div>
-              <div className="text-xs font-bold uppercase tracking-widest text-white/40">Kepuasan Klien</div>
             </div>
           </div>
         </div>
