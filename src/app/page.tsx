@@ -225,10 +225,9 @@ export default function LandingPage() {
               <div className="absolute -top-20 -left-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl"></div>
               <div className="relative z-10 rounded-[3rem] overflow-hidden shadow-2xl">
                 <img 
-                  src="https://picsum.photos/seed/worker/800/1000" 
+                  src="/worker.png" 
                   alt="Worker" 
-                  className="w-full h-auto"
-                  referrerPolicy="no-referrer"
+                  className="w-full h-auto object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-secondary/80 to-transparent flex items-end p-12">
                   <button className="w-20 h-20 bg-primary rounded-full flex items-center justify-center text-white hover:scale-110 transition-transform shadow-xl">
