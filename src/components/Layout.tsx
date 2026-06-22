@@ -45,7 +45,10 @@ export function Navbar({ userType }: NavbarProps) {
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center space-x-8">
             {navLinks.map((link) => {
-              const isActive = pathname === link.path || (link.path !== '/' && pathname.startsWith(link.path));
+              // Special handling for homepage - only exact match
+              const isActive = link.path === '/' 
+                ? pathname === '/' 
+                : pathname === link.path || pathname.startsWith(link.path + '/');
               return (
                 <Link
                   key={link.path}
@@ -108,7 +111,10 @@ export function Navbar({ userType }: NavbarProps) {
           >
             <div className="px-4 pt-2 pb-6 space-y-1">
               {navLinks.map((link) => {
-                const isActive = pathname === link.path || (link.path !== '/' && pathname.startsWith(link.path));
+                // Special handling for homepage - only exact match
+                const isActive = link.path === '/' 
+                  ? pathname === '/' 
+                  : pathname === link.path || pathname.startsWith(link.path + '/');
                 return (
                   <Link
                     key={link.path}
