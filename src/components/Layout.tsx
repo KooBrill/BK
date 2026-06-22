@@ -17,8 +17,7 @@ export function Navbar({ userType }: NavbarProps) {
   const router = useRouter();
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    router.push('/');
+    router.push('/logout');
   };
 
   const navLinks = [
