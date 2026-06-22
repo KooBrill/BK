@@ -49,15 +49,22 @@ export default function LoginPage() {
   const handleOAuth = async (provider: 'google' | 'github') => {
     try {
       setError(null);
+      setLoading(true);
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
           redirectTo: `${typeof window !== 'undefined' ? window.location.origin : ''}/verify`,
+          // Query params untuk identifikasi account linking
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
         },
       });
       if (error) throw error;
     } catch (err: any) {
       setError(`Gagal masuk dengan ${provider}: ${err.message}`);
+      setLoading(false);
     }
   };
 

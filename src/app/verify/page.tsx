@@ -21,7 +21,7 @@ function VerifyContent() {
       if (typeof window !== 'undefined') {
         const hash = window.location.hash;
         
-        // 1. Jika ada token hash, berarti user mengklik link dari email
+        // 1. Jika ada token hash, berarti user mengklik link dari email atau OAuth callback
         if (hash) {
           if (hash.includes('error_code=')) {
             setStatus('error');
@@ -29,11 +29,14 @@ function VerifyContent() {
           }
           const { data: { session } } = await supabase.auth.getSession();
           if (session) {
+            // Auto-create profile jika belum ada (untuk OAuth users)
+            await ensureProfileExists(session.user.id, session.user.email || '');
             setStatus('success');
           } else {
             setTimeout(async () => {
               const { data: { session: delayedSession } } = await supabase.auth.getSession();
               if (delayedSession) {
+                await ensureProfileExists(delayedSession.user.id, delayedSession.user.email || '');
                 setStatus('success');
               } else {
                 setStatus('error');
@@ -56,6 +59,34 @@ function VerifyContent() {
 
     checkVerification();
   }, [router, emailParam]);
+
+  // Helper function untuk memastikan profile exists
+  const ensureProfileExists = async (userId: string, email: string) => {
+    try {
+      // Cek apakah profile sudah ada
+      const { data: existingProfile } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('id', userId)
+        .single();
+
+      // Jika belum ada, buat profile baru
+      if (!existingProfile) {
+        const { error: insertError } = await supabase
+          .from('profiles')
+          .insert({
+            id: userId,
+            role: 'owner', // Default role, bisa disesuaikan
+          });
+
+        if (insertError && !insertError.message.includes('duplicate')) {
+          console.error('Error creating profile:', insertError);
+        }
+      }
+    } catch (error) {
+      console.error('Error ensuring profile exists:', error);
+    }
+  };
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
