@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 export default function LandingPage() {
-  const [stats, setStats] = useState({ projects: 0, contractors: 0 });
+  const [stats, setStats] = useState({ projects: 0, contractors: 0, cities: 0 });
   const [featuredContractors, setFeaturedContractors] = useState<any[]>([]);
 
   useEffect(() => {
@@ -25,10 +25,30 @@ export default function LandingPage() {
       .select('*', { count: 'exact', head: true })
       .eq('role', 'contractor')
       .eq('is_verified', true);
-      
-    setStats({ projects: projectCount || 0, contractors: contractorCount || 0 });
 
-    // 3. Fetch top 3 featured contractors by highest rating natively
+    // 3. Fetch unique cities from contractor locations
+    const { data: contractors } = await supabase
+      .from('profiles')
+      .select('location')
+      .eq('role', 'contractor')
+      .not('location', 'is', null);
+
+    // Extract unique cities
+    const uniqueCities = new Set<string>();
+    contractors?.forEach(contractor => {
+      if (contractor.location) {
+        const city = contractor.location.split(',')[0].trim();
+        if (city) uniqueCities.add(city);
+      }
+    });
+      
+    setStats({ 
+      projects: projectCount || 0, 
+      contractors: contractorCount || 0,
+      cities: uniqueCities.size || 0
+    });
+
+    // 4. Fetch top 3 featured contractors by highest rating natively
     const { data: topContractors } = await supabase
       .from('profiles')
       .select('id, full_name, category, avatar_url, rating')
@@ -113,7 +133,10 @@ export default function LandingPage() {
                 </div>
               </div>
               <div className="text-white/60 text-sm">
-                <span className="text-white font-bold block">{stats.projects} Proyek Telah Melalui Sistem Kami</span>
+                <span className="text-white font-bold block">
+                  {stats.projects > 0 ? `${stats.projects} Proyek` : '0 Proyek'} Telah Melalui Sistem Kami • 
+                  {stats.cities > 0 ? ` ${stats.cities} Kota` : ' 0 Kota'} Terjangkau
+                </span>
                 Bergabunglah bersama komunitas awal kami.
               </div>
             </div>

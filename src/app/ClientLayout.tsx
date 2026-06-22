@@ -69,8 +69,21 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   const isContractorPage = pathname.startsWith('/contractor');
   const isOwnerPage = pathname.startsWith('/dashboard');
   const isChatPage = pathname === '/chat';
+  
+  // Public pages that don't need auth check
+  const isPublicPage = pathname === '/' || 
+                       pathname === '/about' || 
+                       pathname === '/terms' ||
+                       pathname === '/privacy' ||
+                       pathname === '/cookies' ||
+                       pathname.startsWith('/contractors') || // Contractors list & detail are public
+                       pathname.startsWith('/project/') || // Project detail is public (for sharing)
+                       pathname.startsWith('/forgot-password') ||
+                       pathname.startsWith('/reset-password') ||
+                       pathname.startsWith('/verify');
 
-  if (loading) {
+  // Only show loading spinner for protected pages
+  if (loading && !isPublicPage && !isAuthPage) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>

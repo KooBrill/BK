@@ -1,8 +1,62 @@
 'use client';
 import { motion } from 'framer-motion';
 import { Shield, Users, Target, Award, CheckCircle2, Hammer } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 
 export default function AboutPage() {
+  const [stats, setStats] = useState({
+    projectsCompleted: 0,
+    activeContractors: 0,
+    citiesCovered: 45, // Static atau dari config
+    satisfaction: 98, // Static atau dari config
+  });
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
+
+  const fetchStats = async () => {
+    try {
+      // Fetch total projects count
+      const { count: projectCount } = await supabase
+        .from('projects')
+        .select('*', { count: 'exact', head: true });
+
+      // Fetch total verified contractors count
+      const { count: contractorCount } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true })
+        .eq('role', 'contractor')
+        .eq('is_verified', true);
+
+      // Fetch unique cities from contractor locations
+      const { data: contractors } = await supabase
+        .from('profiles')
+        .select('location')
+        .eq('role', 'contractor')
+        .not('location', 'is', null);
+
+      // Extract unique cities
+      const uniqueCities = new Set<string>();
+      contractors?.forEach(contractor => {
+        if (contractor.location) {
+          // Extract city name (assuming format: "City, Province" or just "City")
+          const city = contractor.location.split(',')[0].trim();
+          if (city) uniqueCities.add(city);
+        }
+      });
+
+      setStats({
+        projectsCompleted: projectCount || 0,
+        activeContractors: contractorCount || 0,
+        citiesCovered: uniqueCities.size || 0,
+        satisfaction: 98, // Static - could calculate from reviews later
+      });
+    } catch (err) {
+      console.error('Error fetching stats:', err);
+    }
+  };
   return (
     <div className="pt-20">
       {/* Hero Section */}
@@ -103,17 +157,26 @@ export default function AboutPage() {
       <section className="py-24 bg-secondary text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
-            {[
-              { label: 'Proyek Selesai', value: '12k+' },
-              { label: 'Kontraktor Aktif', value: '2.5k+' },
-              { label: 'Kota Terjangkau', value: '45+' },
-              { label: 'Kepuasan Klien', value: '98%' },
-            ].map((stat, i) => (
-              <div key={i}>
-                <div className="text-5xl md:text-7xl font-display text-primary mb-2">{stat.value}</div>
-                <div className="text-xs font-bold uppercase tracking-widest text-white/40">{stat.label}</div>
+            <div>
+              <div className="text-5xl md:text-7xl font-display text-primary mb-2">
+                {stats.projectsCompleted > 0 ? `${(stats.projectsCompleted / 1000).toFixed(1)}k+` : '0'}
               </div>
-            ))}
+              <div className="text-xs font-bold uppercase tracking-widest text-white/40">Proyek Selesai</div>
+            </div>
+            <div>
+              <div className="text-5xl md:text-7xl font-display text-primary mb-2">
+                {stats.activeContractors > 0 ? `${stats.activeContractors}+` : '0'}
+              </div>
+              <div className="text-xs font-bold uppercase tracking-widest text-white/40">Kontraktor Aktif</div>
+            </div>
+            <div>
+              <div className="text-5xl md:text-7xl font-display text-primary mb-2">{stats.citiesCovered}+</div>
+              <div className="text-xs font-bold uppercase tracking-widest text-white/40">Kota Terjangkau</div>
+            </div>
+            <div>
+              <div className="text-5xl md:text-7xl font-display text-primary mb-2">{stats.satisfaction}%</div>
+              <div className="text-xs font-bold uppercase tracking-widest text-white/40">Kepuasan Klien</div>
+            </div>
           </div>
         </div>
       </section>
