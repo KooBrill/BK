@@ -50,7 +50,6 @@ export default function AboutPage() {
         projectsCompleted: projectCount || 0,
         activeContractors: contractorCount || 0,
         citiesCovered: uniqueCities.size || 0,
-        satisfaction: 98, // Static - could calculate from reviews later
       });
     } catch (err) {
       console.error('Error fetching stats:', err);
@@ -117,11 +116,12 @@ export default function AboutPage() {
                   referrerPolicy="no-referrer"
                 />
               </div>
-              {/* Mini Stats Badges with Floating Animation */}
+              {/* Mini Stats Badges with Floating Animation and Subtle Shake */}
               <motion.div 
                 className="absolute -bottom-10 -left-10 bg-primary p-8 rounded-[2.5rem] shadow-xl text-white"
                 animate={{ 
                   y: [0, -8, 0],
+                  x: [0, -1, 1, -0.5, 0.5, 0],
                   rotate: [-1, 1, -1]
                 }}
                 transition={{ 
@@ -139,6 +139,7 @@ export default function AboutPage() {
                 className="absolute -top-10 -right-10 bg-secondary p-8 rounded-[2.5rem] shadow-xl text-white"
                 animate={{ 
                   y: [0, 8, 0],
+                  x: [0, 0.5, -1, 1, -0.5, 0],
                   rotate: [1, -1, 1]
                 }}
                 transition={{ 
