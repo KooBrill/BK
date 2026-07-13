@@ -263,7 +263,8 @@ function ChatContent() {
   );
 
   return (
-    <div className="h-[calc(100vh-80px)] flex bg-white overflow-hidden">
+    <div className="pt-20 h-screen overflow-hidden">
+      <div className="h-full flex bg-white overflow-hidden">
 
       {/* Sidebar */}
       <div className={`${activeConv ? 'hidden md:flex' : 'flex'} w-full md:w-96 border-r border-gray-100 flex-col`}>
@@ -404,13 +405,18 @@ function ChatContent() {
           <p className="text-gray-400 font-medium">Pilih percakapan untuk memulai</p>
         </div>
       )}
+      </div>
     </div>
   );
 }
 
 export default function ChatPage() {
   return (
-    <Suspense fallback={<div className="h-[calc(100vh-80px)] flex items-center justify-center"><Loader2 className="animate-spin text-primary" size={32} /></div>}>
+    <Suspense fallback={
+      <div className="pt-20 h-screen flex items-center justify-center">
+        <Loader2 className="animate-spin text-primary" size={32} />
+      </div>
+    }>
       <ChatContent />
     </Suspense>
   );
