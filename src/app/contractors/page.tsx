@@ -91,14 +91,24 @@ const recommendedContractors = [
 
 function ContractorListContent() {
   const searchParams = useSearchParams();
+  const categoryOptions = ['Semua', 'Konstruksi', 'Interior', 'Arsitektur', 'Elektrikal', 'Pipa'];
   const initialSearch = searchParams?.get('search') || '';
+  const urlCategory = searchParams?.get('category') || 'Semua';
+  const initialCategory = categoryOptions.includes(urlCategory) ? urlCategory : 'Semua';
   const [search, setSearch] = useState(initialSearch);
-  const [category, setCategory] = useState('Semua');
+  const [category, setCategory] = useState(initialCategory);
   const [contractors, setContractors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showRecommended, setShowRecommended] = useState(false);
 
-  const categories = ['Semua', 'Konstruksi', 'Interior', 'Arsitektur', 'Elektrikal', 'Pipa'];
+  const categories = categoryOptions;
+
+  useEffect(() => {
+    const nextSearch = searchParams?.get('search') || '';
+    const nextCategory = searchParams?.get('category') || 'Semua';
+    setSearch(nextSearch);
+    setCategory(categoryOptions.includes(nextCategory) ? nextCategory : 'Semua');
+  }, [searchParams]);
 
   useEffect(() => {
     fetchContractors();

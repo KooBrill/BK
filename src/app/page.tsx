@@ -12,9 +12,11 @@ export default function LandingPage() {
   const [featuredContractors, setFeaturedContractors] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const handleSearch = () => {
-    if (searchQuery.trim()) {
-      router.push(`/contractors?search=${encodeURIComponent(searchQuery.trim())}`);
+  const handleSearch = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const query = searchQuery.trim();
+    if (query) {
+      router.push(`/contractors?search=${encodeURIComponent(query)}`);
     } else {
       router.push('/contractors');
     }
@@ -72,12 +74,12 @@ export default function LandingPage() {
   };
 
   const categories = [
-    { name: 'Renovasi', icon: '🏠', desc: 'Pemeliharaan Struktur' },
-    { name: 'Bangun Baru', icon: '🏗️', desc: 'Sipil Dasar' },
-    { name: 'Interior', icon: '🛋️', desc: 'Desain Ruangan' },
-    { name: 'Arsitek', icon: '📐', desc: 'Konsultan & Perancang' },
-    { name: 'Listrik', icon: '⚡', desc: 'Instalasi Elektrikal' },
-    { name: 'Pipa', icon: '🚰', desc: 'Sistem Plumbing' },
+    { name: 'Renovasi', icon: '🏠', desc: 'Pemeliharaan Struktur', filter: 'Konstruksi' },
+    { name: 'Bangun Baru', icon: '🏗️', desc: 'Sipil Dasar', filter: 'Konstruksi' },
+    { name: 'Interior', icon: '🛋️', desc: 'Desain Ruangan', filter: 'Interior' },
+    { name: 'Arsitek', icon: '📐', desc: 'Konsultan & Perancang', filter: 'Arsitektur' },
+    { name: 'Listrik', icon: '⚡', desc: 'Instalasi Elektrikal', filter: 'Elektrikal' },
+    { name: 'Pipa', icon: '🚰', desc: 'Sistem Plumbing', filter: 'Pipa' },
   ];
 
   return (
@@ -113,27 +115,32 @@ export default function LandingPage() {
               Temukan ribuan kontraktor profesional yang telah melewati proses verifikasi ketat. Transparan, aman, dan berkualitas.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 mb-12">
+            <form
+              action="/contractors"
+              method="get"
+              onSubmit={handleSearch}
+              className="flex flex-col sm:flex-row gap-4 mb-12"
+            >
               <div className="flex-1 bg-white rounded-2xl p-2 flex items-center shadow-2xl">
                 <div className="flex-1 flex items-center px-4 gap-3">
                   <Search className="text-gray-400" size={20} />
-                  <input 
-                    type="text" 
-                    placeholder="Cari layanan atau kontraktor..." 
+                  <input
+                    type="text"
+                    name="search"
+                    placeholder="Cari layanan atau kontraktor..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') handleSearch(); }}
                     className="w-full py-3 outline-none text-secondary font-medium"
                   />
                 </div>
-                <button 
-                  onClick={handleSearch}
+                <button
+                  type="submit"
                   className="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:bg-primary/90 transition-colors"
                 >
                   CARI
                 </button>
               </div>
-            </div>
+            </form>
 
             <div className="flex items-center gap-8">
               <div className="flex -space-x-4">
@@ -169,22 +176,26 @@ export default function LandingPage() {
               <h2 className="text-4xl mb-2">KATEGORI LAYANAN</h2>
               <p className="text-gray-500">Pilih layanan yang sesuai dengan kebutuhan proyek Anda</p>
             </div>
-            <Link href="/categories" className="text-primary font-bold flex items-center gap-2 hover:gap-3 transition-all">
+            <Link href="/contractors" className="text-primary font-bold flex items-center gap-2 hover:gap-3 transition-all">
               LIHAT SEMUA <ArrowRight size={20} />
             </Link>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-            {categories.map((cat, i) => (
-              <motion.div
-                key={i}
-                whileHover={{ y: -10 }}
-                className="p-8 rounded-3xl bg-gray-50 border border-gray-100 text-center hover:bg-white hover:shadow-xl hover:border-primary/20 transition-all cursor-pointer group"
+            {categories.map((cat) => (
+              <Link
+                key={cat.name}
+                href={`/contractors?category=${encodeURIComponent(cat.filter)}`}
               >
-                <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">{cat.icon}</div>
-                <h3 className="text-lg mb-1">{cat.name}</h3>
-                <p className="text-xs text-gray-400">{cat.desc}</p>
-              </motion.div>
+                <motion.div
+                  whileHover={{ y: -10 }}
+                  className="p-8 rounded-3xl bg-gray-50 border border-gray-100 text-center hover:bg-white hover:shadow-xl hover:border-primary/20 transition-all cursor-pointer group h-full"
+                >
+                  <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">{cat.icon}</div>
+                  <h3 className="text-lg mb-1">{cat.name}</h3>
+                  <p className="text-xs text-gray-400">{cat.desc}</p>
+                </motion.div>
+              </Link>
             ))}
           </div>
         </div>

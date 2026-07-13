@@ -66,7 +66,8 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
   const isAuthPage = pathname === '/login' || pathname === '/register';
   const isAdminPage = pathname.startsWith('/admin');
-  const isContractorPage = pathname.startsWith('/contractor');
+  const isContractorPage =
+    pathname === '/contractor' || pathname.startsWith('/contractor/');
   const isOwnerPage = pathname.startsWith('/dashboard');
   const isChatPage = pathname === '/chat';
   
@@ -76,6 +77,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                        pathname === '/terms' ||
                        pathname === '/privacy' ||
                        pathname === '/cookies' ||
+                       pathname === '/categories' ||
                        pathname.startsWith('/contractors') || // Contractors list & detail are public
                        pathname.startsWith('/project/') || // Project detail is public (for sharing)
                        pathname.startsWith('/payment/') || // Payment success/failed pages (Xendit redirect)
