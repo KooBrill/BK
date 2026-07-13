@@ -383,7 +383,10 @@ export default function ContractorDetail() {
               >
                 KONSULTASI SEKARANG
               </Link>
-              <Link href="/chat" className="w-full py-4 bg-white/10 text-white rounded-2xl font-bold text-sm hover:bg-white/20 transition-all flex items-center justify-center gap-2">
+              <Link
+                href={`/chat?to=${contractor.id}`}
+                className="w-full py-4 bg-white/10 text-white rounded-2xl font-bold text-sm hover:bg-white/20 transition-all flex items-center justify-center gap-2"
+              >
                 <MessageSquare size={18} /> TINGGALKAN PESAN
               </Link>
             </div>

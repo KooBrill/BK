@@ -96,7 +96,11 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
   // Protected Route Logic
   if (!session && (isAdminPage || isContractorPage || isOwnerPage || isChatPage)) {
-    router.push('/login');
+    const returnUrl =
+      typeof window !== 'undefined'
+        ? window.location.pathname + window.location.search
+        : pathname;
+    router.push(`/login?redirect=${encodeURIComponent(returnUrl)}`);
     return null;
   }
 

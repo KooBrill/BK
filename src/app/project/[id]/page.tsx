@@ -512,7 +512,10 @@ export default function ProjectDetail() {
                 <span className="font-bold">{reports.length} laporan</span>
               </div>
             </div>
-            <Link href="/chat" className="flex items-center justify-center gap-3 p-5 bg-white/5 rounded-3xl hover:bg-white/10 transition-colors">
+            <Link
+              href={project.contractor_id ? `/chat?to=${project.contractor_id}` : '/chat'}
+              className="flex items-center justify-center gap-3 p-5 bg-white/5 rounded-3xl hover:bg-white/10 transition-colors"
+            >
               <MessageSquare className="text-primary" size={22} />
               <span className="text-sm font-bold uppercase tracking-widest">Chat</span>
             </Link>
