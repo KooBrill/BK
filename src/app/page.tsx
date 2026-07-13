@@ -64,6 +64,7 @@ export default function LandingPage() {
       .from('profiles')
       .select('id, full_name, category, avatar_url, rating')
       .eq('role', 'contractor')
+      .eq('is_verified', true)
       .order('rating', { ascending: false })
       .limit(3);
 
