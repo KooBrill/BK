@@ -20,6 +20,7 @@ export default function ContractorSettings() {
   const [formData, setFormData] = useState({
     full_name: '', phone: '', category: '',
     avatar_url: '', bio: '', location: '', price_range: '',
+    bank_name: '', bank_account_number: '', bank_account_holder: '',
   });
 
   const router = useRouter();
@@ -42,6 +43,7 @@ export default function ContractorSettings() {
           full_name: data.full_name || '', phone: data.phone || '',
           category: data.category || '', avatar_url: data.avatar_url || '',
           bio: data.bio || '', location: data.location || '', price_range: data.price_range || '',
+          bank_name: data.bank_name || '', bank_account_number: data.bank_account_number || '', bank_account_holder: data.bank_account_holder || '',
         });
       }
       setPortfolio(portfolioData || []);
@@ -147,6 +149,7 @@ export default function ContractorSettings() {
         full_name: formData.full_name, phone: formData.phone,
         category: formData.category, bio: formData.bio,
         location: formData.location, price_range: formData.price_range,
+        bank_name: formData.bank_name, bank_account_number: formData.bank_account_number, bank_account_holder: formData.bank_account_holder,
       }).eq('id', userId);
       if (error) throw error;
       toast.success('Profil berhasil diperbarui!');
@@ -250,6 +253,35 @@ export default function ContractorSettings() {
                 <textarea name="bio" value={formData.bio} onChange={handleChange} rows={4}
                   placeholder="Ceritakan tentang layanan, pengalaman, dan keunggulan Anda..."
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm font-medium resize-none" />
+              </div>
+
+              <div className="pt-6 border-t border-gray-100 space-y-4">
+                <h3 className="text-sm font-bold text-secondary uppercase tracking-wider">Informasi Rekening Bank (Untuk Pencairan Dana)</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <div>
+                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Nama Bank</label>
+                    <select name="bank_name" value={formData.bank_name} onChange={handleChange}
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm font-medium">
+                      <option value="">Pilih Bank...</option>
+                      <option value="BCA">BCA</option>
+                      <option value="MANDIRI">Mandiri</option>
+                      <option value="BNI">BNI</option>
+                      <option value="BRI">BRI</option>
+                      <option value="CIMB">CIMB Niaga</option>
+                      <option value="PERMATA">Permata</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Nomor Rekening</label>
+                    <input type="text" name="bank_account_number" value={formData.bank_account_number} onChange={handleChange} placeholder="Cth: 1234567890"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm font-medium" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Nama Pemegang Rekening</label>
+                    <input type="text" name="bank_account_holder" value={formData.bank_account_holder} onChange={handleChange} placeholder="Sesuai buku tabungan"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm font-medium" />
+                  </div>
+                </div>
               </div>
             </div>
           </div>

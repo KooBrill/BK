@@ -78,6 +78,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                        pathname === '/cookies' ||
                        pathname.startsWith('/contractors') || // Contractors list & detail are public
                        pathname.startsWith('/project/') || // Project detail is public (for sharing)
+                       pathname.startsWith('/payment/') || // Payment success/failed pages (Xendit redirect)
                        pathname.startsWith('/forgot-password') ||
                        pathname.startsWith('/reset-password') ||
                        pathname.startsWith('/verify');
