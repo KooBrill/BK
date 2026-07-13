@@ -8,7 +8,7 @@ export default function PaymentFailedPage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 to-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-[calc(100vh-5rem)] bg-gradient-to-br from-red-50 to-gray-50 flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}

@@ -3,7 +3,7 @@ import { ReactNode, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 
-import { Menu, X, Hammer, User, LogOut, MessageSquare, LayoutDashboard } from 'lucide-react';
+import { Menu, X, Hammer, LogOut, LayoutDashboard, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/lib/supabase';
 
@@ -67,6 +67,17 @@ export function Navbar({ userType }: NavbarProps) {
                   <LayoutDashboard size={16} />
                   Dashboard
                 </Link>
+                {userType === 'owner' && (
+                  <Link
+                    href="/dashboard/profile"
+                    className={`p-2 transition-colors ${
+                      pathname === '/dashboard/profile' ? 'text-primary' : 'text-secondary/70 hover:text-primary'
+                    }`}
+                    title="Pengaturan Profil"
+                  >
+                    <Settings size={20} />
+                  </Link>
+                )}
                 <button 
                   onClick={handleLogout}
                   className="p-2 text-secondary/70 hover:text-red-500 transition-colors"
@@ -137,6 +148,15 @@ export function Navbar({ userType }: NavbarProps) {
                     >
                       Dashboard
                     </Link>
+                    {userType === 'owner' && (
+                      <Link
+                        href="/dashboard/profile"
+                        onClick={() => setIsOpen(false)}
+                        className="w-full px-4 py-3 text-secondary text-center font-medium border border-gray-200 rounded-xl"
+                      >
+                        Pengaturan Profil
+                      </Link>
+                    )}
                     <button
                       onClick={handleLogout}
                       className="w-full px-4 py-3 text-red-500 text-center font-medium border border-red-100 rounded-xl bg-red-50"

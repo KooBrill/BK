@@ -146,7 +146,7 @@ export default function OwnerDashboard() {
   };
 
   return (
-    <div className="pt-28 pb-20 bg-gray-50 min-h-screen relative">
+    <div className="pt-8 pb-20 bg-gray-50 min-h-screen relative">
       <OnboardingTour tourKey="onboarding_owner" steps={ownerSteps} />
       
       {/* Create Project Modal */}

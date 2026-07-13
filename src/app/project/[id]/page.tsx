@@ -251,20 +251,20 @@ export default function ProjectDetail() {
   const isPendingContractor = project?.status === 'pending_contractor';
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center bg-gray-50">
       <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
     </div>
   );
 
   if (!project) return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4 text-center">
+    <div className="min-h-[calc(100vh-5rem)] flex flex-col items-center justify-center bg-gray-50 p-4 text-center">
       <h2 className="text-3xl mb-4">PROYEK TIDAK DITEMUKAN</h2>
       <button onClick={() => router.back()} className="px-8 py-4 bg-primary text-white rounded-2xl font-bold">KEMBALI</button>
     </div>
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 relative">
 
       {/* Lightbox */}
       <AnimatePresence>

@@ -56,7 +56,7 @@ export default function AboutPage() {
     }
   };
   return (
-    <div className="pt-20">
+    <div>
       {/* Hero Section */}
       <section className="relative py-32 bg-secondary overflow-hidden">
         <div className="absolute inset-0 opacity-20">

@@ -114,6 +114,11 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     return null;
   }
 
+  if (isOwnerPage && userProfile?.role && userProfile.role !== 'owner') {
+    router.push('/');
+    return null;
+  }
+
   if (isAuthPage) {
     return <>{children}</>;
   }
@@ -138,7 +143,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     <div className="flex flex-col min-h-screen">
       <Toaster position="top-center" toastOptions={{ className: 'font-bold text-sm' }} />
       <Navbar userType={userProfile?.role as 'admin' | 'contractor' | 'owner' | null | undefined} />
-      <main className="flex-grow">
+      <main className="flex-grow pt-20">
         {children}
       </main>
       {!isChatPage && <Footer />}

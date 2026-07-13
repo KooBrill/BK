@@ -191,7 +191,7 @@ function ContractorListContent() {
   };
 
   return (
-    <div className="pt-28 pb-20 bg-gray-50 min-h-screen">
+    <div className="pt-8 pb-20 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-12">
           <h1 className="text-5xl mb-4">CARI KONTRAKTOR</h1>
@@ -339,7 +339,7 @@ function ContractorListContent() {
 export default function ContractorList() {
   return (
     <Suspense fallback={
-      <div className="pt-28 pb-20 bg-gray-50 min-h-screen flex items-center justify-center">
+      <div className="pt-8 pb-20 bg-gray-50 min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
       </div>
     }>

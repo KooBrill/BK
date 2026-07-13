@@ -114,7 +114,7 @@ export default function ContractorDetail() {
   const canReview = currentUser && currentUserRole === 'owner' && currentUser.id !== id;
 
   return (
-    <div className="pt-24 min-h-screen bg-gray-50">
+    <div className="pt-8 pb-20 min-h-screen bg-gray-50">
       {/* Lightbox */}
       <AnimatePresence>
         {lightbox && (
