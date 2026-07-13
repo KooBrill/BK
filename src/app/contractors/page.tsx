@@ -1,8 +1,9 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { Search, MapPin, Star, Filter, Shield, CheckCircle2, ArrowRight, TrendingUp, Award } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 
 import { supabase } from '@/lib/supabase';
 
@@ -88,8 +89,10 @@ const recommendedContractors = [
   },
 ];
 
-export default function ContractorList() {
-  const [search, setSearch] = useState('');
+function ContractorListContent() {
+  const searchParams = useSearchParams();
+  const initialSearch = searchParams?.get('search') || '';
+  const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState('Semua');
   const [contractors, setContractors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -318,5 +321,17 @@ export default function ContractorList() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function ContractorList() {
+  return (
+    <Suspense fallback={
+      <div className="pt-28 pb-20 bg-gray-50 min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    }>
+      <ContractorListContent />
+    </Suspense>
   );
 }

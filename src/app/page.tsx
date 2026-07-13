@@ -1,13 +1,24 @@
 'use client';
 import { motion } from 'framer-motion';
 import { Search, MapPin, Star, Shield, Clock, CheckCircle2, ArrowRight, Play, Hammer } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 export default function LandingPage() {
+  const router = useRouter();
   const [stats, setStats] = useState({ projects: 0, contractors: 0, cities: 0 });
   const [featuredContractors, setFeaturedContractors] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleSearch = () => {
+    if (searchQuery.trim()) {
+      router.push(`/contractors?search=${encodeURIComponent(searchQuery.trim())}`);
+    } else {
+      router.push('/contractors');
+    }
+  };
 
   useEffect(() => {
     fetchRealData();
@@ -53,7 +64,6 @@ export default function LandingPage() {
       .from('profiles')
       .select('id, full_name, category, avatar_url, rating')
       .eq('role', 'contractor')
-      .eq('is_verified', true)
       .order('rating', { ascending: false })
       .limit(3);
 
@@ -109,10 +119,16 @@ export default function LandingPage() {
                   <input 
                     type="text" 
                     placeholder="Cari layanan atau kontraktor..." 
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') handleSearch(); }}
                     className="w-full py-3 outline-none text-secondary font-medium"
                   />
                 </div>
-                <button className="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:bg-primary/90 transition-colors">
+                <button 
+                  onClick={handleSearch}
+                  className="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:bg-primary/90 transition-colors"
+                >
                   CARI
                 </button>
               </div>
@@ -221,7 +237,7 @@ export default function LandingPage() {
                     <div className="text-sm text-gray-500">
                       <span className="text-secondary font-bold text-xs uppercase tracking-widest">KONTRAKTOR AKTIF</span>
                     </div>
-                    <Link href={`/contractors`} className="px-6 py-2 bg-secondary text-white rounded-full text-xs font-bold hover:bg-primary transition-colors">
+                    <Link href={`/contractors/${contractor.id}`} className="px-6 py-2 bg-secondary text-white rounded-full text-xs font-bold hover:bg-primary transition-colors">
                       LIHAT PROFIL
                     </Link>
                   </div>
