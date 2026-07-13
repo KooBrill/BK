@@ -104,20 +104,18 @@ export default function ContractorList() {
   const fetchContractors = async () => {
     setLoading(true);
     try {
-      // First, check if there are ANY verified contractors in the database
+      // First, check if there are ANY contractors in the database
       const { count: totalContractors } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true })
-        .eq('role', 'contractor')
-        .eq('is_verified', true);
+        .eq('role', 'contractor');
 
-      // If there are real verified contractors, fetch and show them
+      // If there are real contractors, fetch and show them
       if (totalContractors && totalContractors > 0) {
         let query = supabase
           .from('profiles')
           .select('*')
-          .eq('role', 'contractor')
-          .eq('is_verified', true);
+          .eq('role', 'contractor');
 
         if (category !== 'Semua') {
           query = query.eq('category', category);
