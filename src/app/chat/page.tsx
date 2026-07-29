@@ -24,7 +24,30 @@ function ChatContent() {
 
   useEffect(() => {
     initChat();
-  }, []);
+  }, [initialReceiver]);
+
+  const openConversationById = async (receiverId: string, userId: string) => {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('id, full_name, avatar_url, role')
+      .eq('id', receiverId)
+      .single();
+
+    if (!profile) return;
+
+    const conv = {
+      ...profile,
+      last_message: '',
+      last_time: null,
+      unread: 0,
+    };
+
+    setConversations(prev => {
+      if (prev.some(c => c.id === profile.id)) return prev;
+      return [conv, ...prev];
+    });
+    await openConversation(conv, userId);
+  };
 
   // Auto scroll to bottom on new messages
   useEffect(() => {
@@ -108,7 +131,7 @@ function ChatContent() {
           .or(`and(sender_id.eq.${userId},receiver_id.eq.${profile.id}),and(sender_id.eq.${profile.id},receiver_id.eq.${userId})`)
           .order('created_at', { ascending: false })
           .limit(1)
-          .single();
+          .maybeSingle();
 
         const { count: unreadCount } = await supabase
           .from('messages')
@@ -132,9 +155,13 @@ function ChatContent() {
       // Auto-open conversation
       if (openReceiverId) {
         const target = convList.find(c => c.id === openReceiverId);
-        if (target) openConversation(target, userId);
+        if (target) {
+          await openConversation(target, userId);
+        } else {
+          await openConversationById(openReceiverId, userId);
+        }
       } else if (convList.length > 0) {
-        openConversation(convList[0], userId);
+        await openConversation(convList[0], userId);
       }
     } catch (err) {
       console.error('Error fetching conversations:', err);
@@ -236,7 +263,7 @@ function ChatContent() {
   );
 
   return (
-    <div className="h-[calc(100vh-80px)] flex bg-white overflow-hidden">
+    <div className="h-[calc(100vh-5rem)] flex bg-white overflow-hidden">
 
       {/* Sidebar */}
       <div className={`${activeConv ? 'hidden md:flex' : 'flex'} w-full md:w-96 border-r border-gray-100 flex-col`}>
@@ -383,7 +410,11 @@ function ChatContent() {
 
 export default function ChatPage() {
   return (
-    <Suspense fallback={<div className="h-[calc(100vh-80px)] flex items-center justify-center"><Loader2 className="animate-spin text-primary" size={32} /></div>}>
+    <Suspense fallback={
+      <div className="h-[calc(100vh-5rem)] flex items-center justify-center">
+        <Loader2 className="animate-spin text-primary" size={32} />
+      </div>
+    }>
       <ChatContent />
     </Suspense>
   );

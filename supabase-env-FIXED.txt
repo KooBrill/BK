@@ -1,0 +1,126 @@
+# ============================================
+# Supabase Environment Variables - FIXED
+# Update di Dokploy
+# ============================================
+
+# ========== Secrets ==========
+CONTAINER_PREFIX=database-supabase-3y95wn-supabase
+SUPABASE_HOST=https://supa.muimsa.tech
+POSTGRES_PASSWORD=Akutauinipastibakalamanbangetasli123
+JWT_SECRET=Iniapaandahgwjugagatautapiplissemogaaman123
+ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzc0MjM0MjA0LCJleHAiOjE4OTM0NTYwMDB9.UHNGtLpWYrmS7hZMfe6N2z0GxGWsmMeU9Rf43us9TC8
+SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoic3VwYWJhc2UiLCJpYXQiOjE3NzQyMzQyMDQsImV4cCI6MTg5MzQ1NjAwMH0.tWjQ2c5ltOBY0Md7lJdxBNSx1nn1DzTJflJsBj5WbqM
+DASHBOARD_USERNAME=supabase
+DASHBOARD_PASSWORD=Gwtaulupastipengentaupasswordgwah098*
+VAULT_ENC_KEY=iq6qjpnojx5jkmiuait0rwdjvwdfqwpo
+SECRET_KEY_BASE=2jpcjxyifdzxk9mmb1hucooc7xdw9s8vimyokawjyhfl4uw7ny5cv24v03xtxt8i
+
+# ========== Database & Pooler ==========
+POSTGRES_HOST=db
+POSTGRES_DB=postgres
+POSTGRES_PORT=5432
+POOLER_PROXY_PORT_TRANSACTION=6543
+POOLER_DEFAULT_POOL_SIZE=20
+POOLER_MAX_CLIENT_CONN=100
+POOLER_TENANT_ID=muimsa-project-1
+
+# ========== API & Proxy ==========
+KONG_HTTP_PORT=8000
+KONG_HTTPS_PORT=8443
+PGRST_DB_SCHEMAS=public,storage,graphql_public
+
+# ========== URLs Configuration ==========
+SITE_URL=https://bankar.muimsa.tech
+API_EXTERNAL_URL=https://supa.muimsa.tech
+ADDITIONAL_REDIRECT_URLS=https://supa.muimsa.tech/*,https://bankar.muimsa.tech/*,http://localhost:3000/*
+
+# ========== GoTrue Configuration ==========
+GOTRUE_API_HOST=0.0.0.0
+GOTRUE_API_EXTERNAL_URL=https://supa.muimsa.tech
+GOTRUE_SITE_URL=https://bankar.muimsa.tech
+
+# Whitelist hosts untuk email (CRITICAL!)
+GOTRUE_MAILER_EXTERNAL_HOSTS=supa.muimsa.tech,bankar.muimsa.tech
+
+# ========== Auth Settings ==========
+JWT_EXPIRY=3600
+DISABLE_SIGNUP=false
+ENABLE_ANONYMOUS_USERS=false
+ENABLE_EMAIL_SIGNUP=true
+ENABLE_EMAIL_AUTOCONFIRM=false
+ENABLE_PHONE_SIGNUP=false
+ENABLE_PHONE_AUTOCONFIRM=false
+
+# ========== SMTP Configuration - FIXED ==========
+# Hostinger SMTP with SSL (Port 465)
+SMTP_ADMIN_EMAIL=admin@muimsa.tech
+SMTP_HOST=smtp.hostinger.com
+SMTP_PORT=465
+SMTP_USER=admin@muimsa.tech
+SMTP_PASS=komx-ucnq-kpfv-eyvv
+SMTP_SENDER_NAME=BangunKarya
+
+# SMTP Security for Port 465 (SSL)
+SMTP_SECURE=true
+
+# GoTrue SMTP Configuration (IMPORTANT!)
+GOTRUE_SMTP_HOST=smtp.hostinger.com
+GOTRUE_SMTP_PORT=465
+GOTRUE_SMTP_USER=admin@muimsa.tech
+GOTRUE_SMTP_PASS=komx-ucnq-kpfv-eyvv
+GOTRUE_SMTP_ADMIN_EMAIL=admin@muimsa.tech
+GOTRUE_SMTP_SENDER_NAME=BangunKarya
+GOTRUE_SMTP_MAX_FREQUENCY=60
+
+# Mailer Settings
+GOTRUE_MAILER_AUTOCONFIRM=false
+GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED=true
+GOTRUE_MAILER_OTP_EXP=3600
+GOTRUE_MAILER_OTP_LENGTH=6
+
+# ========== Mailer URL Paths ==========
+MAILER_URLPATHS_CONFIRMATION=/auth/v1/verify
+MAILER_URLPATHS_INVITE=/auth/v1/verify
+MAILER_URLPATHS_RECOVERY=/auth/v1/verify
+MAILER_URLPATHS_EMAIL_CHANGE=/auth/v1/verify
+
+# ========== Email Templates ==========
+GOTRUE_MAILER_SUBJECTS_CONFIRMATION=Verifikasi Email Anda - BangunKarya
+GOTRUE_MAILER_SUBJECTS_INVITE=Anda Diundang ke BangunKarya
+GOTRUE_MAILER_SUBJECTS_RECOVERY=Reset Password - BangunKarya
+GOTRUE_MAILER_SUBJECTS_MAGIC_LINK=Link Login Anda - BangunKarya
+GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE=Konfirmasi Perubahan Email - BangunKarya
+
+# ========== Account Linking ==========
+GOTRUE_SECURITY_MANUAL_LINKING_ENABLED=false
+GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_REAUTHENTICATION=false
+
+# ========== GitHub OAuth (Jika Dipakai) ==========
+# Uncomment jika sudah setup GitHub OAuth
+# GOTRUE_EXTERNAL_GITHUB_ENABLED=true
+# GOTRUE_EXTERNAL_GITHUB_CLIENT_ID=your-github-client-id
+# GOTRUE_EXTERNAL_GITHUB_SECRET=your-github-client-secret
+# GOTRUE_EXTERNAL_GITHUB_REDIRECT_URI=https://supa.muimsa.tech/auth/v1/callback
+
+# ========== Studio (Dashboard) ==========
+STUDIO_DEFAULT_ORGANIZATION=MuimsaOrg
+STUDIO_DEFAULT_PROJECT=ProjectJibril
+STUDIO_PORT=3000
+SUPABASE_PUBLIC_URL=https://supa.muimsa.tech
+
+# ========== Misc ==========
+IMGPROXY_ENABLE_WEBP_DETECTION=true
+FUNCTIONS_VERIFY_JWT=false
+LOGFLARE_LOGGER_BACKEND_API_KEY=bebasaja123
+LOGFLARE_API_KEY=auwol1t2z1ro18r3jldc5ulrrjgkklkk
+DOCKER_SOCKET_LOCATION=/var/run/docker.sock
+NEXT_ANALYTICS_BACKEND_PROVIDER=postgres
+
+# ============================================
+# PERUBAHAN UTAMA:
+# 1. SMTP_PASS tanpa quotes
+# 2. Tambah SMTP_SECURE=true untuk port 465
+# 3. Tambah semua GOTRUE_SMTP_* variables
+# 4. Tambah GOTRUE_MAILER_* settings
+# 5. Fix GOTRUE_MAILER_EXTERNAL_HOSTS
+# ============================================

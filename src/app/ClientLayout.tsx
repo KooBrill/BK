@@ -66,11 +66,27 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
   const isAuthPage = pathname === '/login' || pathname === '/register';
   const isAdminPage = pathname.startsWith('/admin');
-  const isContractorPage = pathname.startsWith('/contractor');
+  const isContractorPage =
+    pathname === '/contractor' || pathname.startsWith('/contractor/');
   const isOwnerPage = pathname.startsWith('/dashboard');
   const isChatPage = pathname === '/chat';
+  
+  // Public pages that don't need auth check
+  const isPublicPage = pathname === '/' || 
+                       pathname === '/about' || 
+                       pathname === '/terms' ||
+                       pathname === '/privacy' ||
+                       pathname === '/cookies' ||
+                       pathname === '/categories' ||
+                       pathname.startsWith('/contractors') || // Contractors list & detail are public
+                       pathname.startsWith('/project/') || // Project detail is public (for sharing)
+                       pathname.startsWith('/payment/') || // Payment success/failed pages (Xendit redirect)
+                       pathname.startsWith('/forgot-password') ||
+                       pathname.startsWith('/reset-password') ||
+                       pathname.startsWith('/verify');
 
-  if (loading) {
+  // Only show loading spinner for protected pages
+  if (loading && !isPublicPage && !isAuthPage) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
@@ -80,7 +96,11 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
   // Protected Route Logic
   if (!session && (isAdminPage || isContractorPage || isOwnerPage || isChatPage)) {
-    router.push('/login');
+    const returnUrl =
+      typeof window !== 'undefined'
+        ? window.location.pathname + window.location.search
+        : pathname;
+    router.push(`/login?redirect=${encodeURIComponent(returnUrl)}`);
     return null;
   }
 
@@ -90,6 +110,11 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   }
 
   if (isContractorPage && userProfile?.role !== 'contractor') {
+    router.push('/');
+    return null;
+  }
+
+  if (isOwnerPage && userProfile?.role && userProfile.role !== 'owner') {
     router.push('/');
     return null;
   }
@@ -118,7 +143,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     <div className="flex flex-col min-h-screen">
       <Toaster position="top-center" toastOptions={{ className: 'font-bold text-sm' }} />
       <Navbar userType={userProfile?.role as 'admin' | 'contractor' | 'owner' | null | undefined} />
-      <main className="flex-grow">
+      <main className="flex-grow pt-20">
         {children}
       </main>
       {!isChatPage && <Footer />}

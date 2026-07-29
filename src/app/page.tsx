@@ -1,13 +1,26 @@
 'use client';
 import { motion } from 'framer-motion';
 import { Search, MapPin, Star, Shield, Clock, CheckCircle2, ArrowRight, Play, Hammer } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 export default function LandingPage() {
-  const [stats, setStats] = useState({ projects: 0, contractors: 0 });
+  const router = useRouter();
+  const [stats, setStats] = useState({ projects: 0, contractors: 0, cities: 0 });
   const [featuredContractors, setFeaturedContractors] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleSearch = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const query = searchQuery.trim();
+    if (query) {
+      router.push(`/contractors?search=${encodeURIComponent(query)}`);
+    } else {
+      router.push('/contractors');
+    }
+  };
 
   useEffect(() => {
     fetchRealData();
@@ -25,10 +38,30 @@ export default function LandingPage() {
       .select('*', { count: 'exact', head: true })
       .eq('role', 'contractor')
       .eq('is_verified', true);
-      
-    setStats({ projects: projectCount || 0, contractors: contractorCount || 0 });
 
-    // 3. Fetch top 3 featured contractors by highest rating natively
+    // 3. Fetch unique cities from contractor locations
+    const { data: contractors } = await supabase
+      .from('profiles')
+      .select('location')
+      .eq('role', 'contractor')
+      .not('location', 'is', null);
+
+    // Extract unique cities
+    const uniqueCities = new Set<string>();
+    contractors?.forEach(contractor => {
+      if (contractor.location) {
+        const city = contractor.location.split(',')[0].trim();
+        if (city) uniqueCities.add(city);
+      }
+    });
+      
+    setStats({ 
+      projects: projectCount || 0, 
+      contractors: contractorCount || 0,
+      cities: uniqueCities.size || 0
+    });
+
+    // 4. Fetch top 3 featured contractors by highest rating natively
     const { data: topContractors } = await supabase
       .from('profiles')
       .select('id, full_name, category, avatar_url, rating')
@@ -41,16 +74,16 @@ export default function LandingPage() {
   };
 
   const categories = [
-    { name: 'Renovasi', icon: '🏠', desc: 'Pemeliharaan Struktur' },
-    { name: 'Bangun Baru', icon: '🏗️', desc: 'Sipil Dasar' },
-    { name: 'Interior', icon: '🛋️', desc: 'Desain Ruangan' },
-    { name: 'Arsitek', icon: '📐', desc: 'Konsultan & Perancang' },
-    { name: 'Listrik', icon: '⚡', desc: 'Instalasi Elektrikal' },
-    { name: 'Pipa', icon: '🚰', desc: 'Sistem Plumbing' },
+    { name: 'Renovasi', icon: '🏠', desc: 'Pemeliharaan Struktur', filter: 'Konstruksi' },
+    { name: 'Bangun Baru', icon: '🏗️', desc: 'Sipil Dasar', filter: 'Konstruksi' },
+    { name: 'Interior', icon: '🛋️', desc: 'Desain Ruangan', filter: 'Interior' },
+    { name: 'Arsitek', icon: '📐', desc: 'Konsultan & Perancang', filter: 'Arsitektur' },
+    { name: 'Listrik', icon: '⚡', desc: 'Instalasi Elektrikal', filter: 'Elektrikal' },
+    { name: 'Pipa', icon: '🚰', desc: 'Sistem Plumbing', filter: 'Pipa' },
   ];
 
   return (
-    <div className="pt-20">
+    <div>
       {/* Hero Section */}
       <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-secondary">
         <div className="absolute inset-0 z-0">
@@ -82,21 +115,32 @@ export default function LandingPage() {
               Temukan ribuan kontraktor profesional yang telah melewati proses verifikasi ketat. Transparan, aman, dan berkualitas.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 mb-12">
+            <form
+              action="/contractors"
+              method="get"
+              onSubmit={handleSearch}
+              className="flex flex-col sm:flex-row gap-4 mb-12"
+            >
               <div className="flex-1 bg-white rounded-2xl p-2 flex items-center shadow-2xl">
                 <div className="flex-1 flex items-center px-4 gap-3">
                   <Search className="text-gray-400" size={20} />
-                  <input 
-                    type="text" 
-                    placeholder="Cari layanan atau kontraktor..." 
+                  <input
+                    type="text"
+                    name="search"
+                    placeholder="Cari layanan atau kontraktor..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full py-3 outline-none text-secondary font-medium"
                   />
                 </div>
-                <button className="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:bg-primary/90 transition-colors">
+                <button
+                  type="submit"
+                  className="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:bg-primary/90 transition-colors"
+                >
                   CARI
                 </button>
               </div>
-            </div>
+            </form>
 
             <div className="flex items-center gap-8">
               <div className="flex -space-x-4">
@@ -113,7 +157,10 @@ export default function LandingPage() {
                 </div>
               </div>
               <div className="text-white/60 text-sm">
-                <span className="text-white font-bold block">{stats.projects} Proyek Telah Melalui Sistem Kami</span>
+                <span className="text-white font-bold block">
+                  {stats.projects > 0 ? `${stats.projects} Proyek` : '0 Proyek'} Telah Melalui Sistem Kami • 
+                  {stats.cities > 0 ? ` ${stats.cities} Kota` : ' 0 Kota'} Terjangkau
+                </span>
                 Bergabunglah bersama komunitas awal kami.
               </div>
             </div>
@@ -129,22 +176,26 @@ export default function LandingPage() {
               <h2 className="text-4xl mb-2">KATEGORI LAYANAN</h2>
               <p className="text-gray-500">Pilih layanan yang sesuai dengan kebutuhan proyek Anda</p>
             </div>
-            <Link href="/categories" className="text-primary font-bold flex items-center gap-2 hover:gap-3 transition-all">
+            <Link href="/contractors" className="text-primary font-bold flex items-center gap-2 hover:gap-3 transition-all">
               LIHAT SEMUA <ArrowRight size={20} />
             </Link>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-            {categories.map((cat, i) => (
-              <motion.div
-                key={i}
-                whileHover={{ y: -10 }}
-                className="p-8 rounded-3xl bg-gray-50 border border-gray-100 text-center hover:bg-white hover:shadow-xl hover:border-primary/20 transition-all cursor-pointer group"
+            {categories.map((cat) => (
+              <Link
+                key={cat.name}
+                href={`/contractors?category=${encodeURIComponent(cat.filter)}`}
               >
-                <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">{cat.icon}</div>
-                <h3 className="text-lg mb-1">{cat.name}</h3>
-                <p className="text-xs text-gray-400">{cat.desc}</p>
-              </motion.div>
+                <motion.div
+                  whileHover={{ y: -10 }}
+                  className="p-8 rounded-3xl bg-gray-50 border border-gray-100 text-center hover:bg-white hover:shadow-xl hover:border-primary/20 transition-all cursor-pointer group h-full"
+                >
+                  <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">{cat.icon}</div>
+                  <h3 className="text-lg mb-1">{cat.name}</h3>
+                  <p className="text-xs text-gray-400">{cat.desc}</p>
+                </motion.div>
+              </Link>
             ))}
           </div>
         </div>
@@ -198,7 +249,7 @@ export default function LandingPage() {
                     <div className="text-sm text-gray-500">
                       <span className="text-secondary font-bold text-xs uppercase tracking-widest">KONTRAKTOR AKTIF</span>
                     </div>
-                    <Link href={`/contractors`} className="px-6 py-2 bg-secondary text-white rounded-full text-xs font-bold hover:bg-primary transition-colors">
+                    <Link href={`/contractors/${contractor.id}`} className="px-6 py-2 bg-secondary text-white rounded-full text-xs font-bold hover:bg-primary transition-colors">
                       LIHAT PROFIL
                     </Link>
                   </div>
@@ -225,10 +276,9 @@ export default function LandingPage() {
               <div className="absolute -top-20 -left-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl"></div>
               <div className="relative z-10 rounded-[3rem] overflow-hidden shadow-2xl">
                 <img 
-                  src="https://picsum.photos/seed/worker/800/1000" 
+                  src="/worker.png" 
                   alt="Worker" 
-                  className="w-full h-auto"
-                  referrerPolicy="no-referrer"
+                  className="w-full h-auto object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-secondary/80 to-transparent flex items-end p-12">
                   <button className="w-20 h-20 bg-primary rounded-full flex items-center justify-center text-white hover:scale-110 transition-transform shadow-xl">

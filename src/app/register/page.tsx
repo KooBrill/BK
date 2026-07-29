@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -51,14 +51,26 @@ export default function RegisterPage() {
 
       if (authError) throw authError;
 
+      console.log('✅ Signup response:', authData); // Debug log
+
       if (authData.user) {
-        // Profil database akan di-handle otomatis oleh Supabase Trigger di backend!
-        toast.success('Pendaftaran berhasil! Silakan periksa email Anda.');
-        setTimeout(() => {
-          router.push(`/verify?email=${encodeURIComponent(email)}`);
-        }, 2000);
+        // Cek apakah email sudah terconfirm otomatis atau butuh verifikasi
+        if (authData.user.confirmed_at) {
+          toast.success('Pendaftaran berhasil! Email sudah terverifikasi.');
+          setTimeout(() => {
+            router.push('/dashboard');
+          }, 2000);
+        } else {
+          // Email belum confirmed, butuh OTP
+          toast.success('Pendaftaran berhasil! Silakan periksa email Anda untuk kode OTP.');
+          console.log('📧 Email OTP dikirim ke:', email); // Debug log
+          setTimeout(() => {
+            router.push(`/verify?email=${encodeURIComponent(email)}`);
+          }, 2000);
+        }
       }
     } catch (err: any) {
+      console.error('❌ Signup error:', err); // Debug log
       setError(err.message || 'Gagal mendaftar. Silakan coba lagi.');
     } finally {
       setLoading(false);

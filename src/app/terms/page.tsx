@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-gray-50 py-20 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 pt-8 pb-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
         <Link href="/" className="inline-flex items-center gap-2 mb-8 group bg-white px-5 py-3 rounded-2xl shadow-sm hover:shadow-md transition-all">
           <ArrowLeft className="text-gray-400 group-hover:text-primary transition-colors" size={20} />

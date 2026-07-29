@@ -108,7 +108,7 @@ function NewProjectForm() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center bg-gray-50">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
       </div>
     );
@@ -117,7 +117,7 @@ function NewProjectForm() {
   if (!currentUser) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[calc(100vh-5rem)] bg-gray-50 pt-8 pb-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         <Link href={contractorId ? `/contractors/${contractorId}` : "/dashboard"} className="inline-flex items-center gap-2 mb-8 group bg-white px-5 py-3 rounded-2xl shadow-sm hover:shadow-md transition-all">
           <ArrowLeft className="text-gray-400 group-hover:text-primary transition-colors" size={20} />
@@ -228,7 +228,7 @@ function NewProjectForm() {
 
 export default function NewProjectPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-gray-50"><div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div></div>}>
+    <Suspense fallback={<div className="min-h-[calc(100vh-5rem)] flex items-center justify-center bg-gray-50"><div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div></div>}>
       <NewProjectForm />
     </Suspense>
   );

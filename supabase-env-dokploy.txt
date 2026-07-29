@@ -1,0 +1,59 @@
+# ============================================
+# Supabase Environment Variables untuk Dokploy
+# Copy-paste ini ke Dokploy Dashboard
+# ============================================
+
+# ========== URLs Configuration ==========
+API_EXTERNAL_URL=https://supa.muimsa.tech
+GOTRUE_API_HOST=0.0.0.0
+GOTRUE_API_EXTERNAL_URL=https://supa.muimsa.tech
+GOTRUE_SITE_URL=https://your-nextjs-domain.com
+SITE_URL=https://your-nextjs-domain.com
+
+# Redirect URLs
+ADDITIONAL_REDIRECT_URLS=https://your-nextjs-domain.com/verify,http://localhost:3000/verify
+
+# ========== IMPORTANT: Whitelist Hosts ==========
+# Ini yang bikin OTP tidak masuk!
+GOTRUE_MAILER_EXTERNAL_HOSTS=supa.muimsa.tech,your-nextjs-domain.com
+
+# ========== SMTP Configuration ==========
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-16-digit-app-password
+SMTP_ADMIN_EMAIL=admin@bangunkarya.com
+
+# ========== Email Settings ==========
+ENABLE_EMAIL_SIGNUP=true
+MAILER_AUTOCONFIRM=false
+ENABLE_EMAIL_AUTOCONFIRM=false
+
+# Email Templates
+MAILER_SUBJECTS_CONFIRMATION=Verifikasi Email Anda - BangunKarya
+MAILER_SUBJECTS_MAGIC_LINK=Link Login Anda - BangunKarya
+
+# ========== GitHub OAuth ==========
+GOTRUE_EXTERNAL_GITHUB_ENABLED=true
+GOTRUE_EXTERNAL_GITHUB_CLIENT_ID=your-github-client-id
+GOTRUE_EXTERNAL_GITHUB_SECRET=your-github-client-secret
+GOTRUE_EXTERNAL_GITHUB_REDIRECT_URI=https://supa.muimsa.tech/auth/v1/callback
+
+# ========== Account Linking ==========
+GOTRUE_SECURITY_MANUAL_LINKING_ENABLED=false
+
+# ========== Security ==========
+JWT_EXPIRY=3600
+REFRESH_TOKEN_ROTATION_ENABLED=true
+SECURITY_REFRESH_TOKEN_REUSE_INTERVAL=10
+
+# ========== Remove Deprecated (Optional) ==========
+# Hapus ini jika ada di env vars Anda:
+# GOTRUE_JWT_ADMIN_GROUP_NAME (deprecated)
+# GOTRUE_JWT_DEFAULT_GROUP_NAME (deprecated)
+
+# ============================================
+# SETELAH UPDATE:
+# 1. Restart Supabase app di Dokploy
+# 2. Test dengan /test-email
+# ============================================

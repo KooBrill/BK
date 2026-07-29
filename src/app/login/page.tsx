@@ -1,13 +1,27 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 import { Hammer, ArrowLeft, Mail, Lock, Eye, EyeOff, Github } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { supabase } from '@/lib/supabase';
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <p className="text-gray-400 font-medium">Memuat...</p>
+      </div>
+    }>
+      <LoginContent />
+    </Suspense>
+  );
+}
+
+function LoginContent() {
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams?.get('redirect');
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,7 +49,8 @@ export default function LoginPage() {
         .eq('id', data.user.id)
         .single();
 
-      if (profile?.role === 'admin') router.push('/admin');
+      if (redirectTo && redirectTo.startsWith('/')) router.push(redirectTo);
+      else if (profile?.role === 'admin') router.push('/admin');
       else if (profile?.role === 'contractor') router.push('/contractor');
       else router.push('/dashboard');
       
@@ -49,15 +64,22 @@ export default function LoginPage() {
   const handleOAuth = async (provider: 'google' | 'github') => {
     try {
       setError(null);
+      setLoading(true);
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
           redirectTo: `${typeof window !== 'undefined' ? window.location.origin : ''}/verify`,
+          // Query params untuk identifikasi account linking
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
         },
       });
       if (error) throw error;
     } catch (err: any) {
       setError(`Gagal masuk dengan ${provider}: ${err.message}`);
+      setLoading(false);
     }
   };
 

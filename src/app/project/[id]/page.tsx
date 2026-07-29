@@ -36,6 +36,82 @@ export default function ProjectDetail() {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // Payment & Disbursement
+  const [paying, setPaying] = useState(false);
+  const [disbursing, setDisbursing] = useState(false);
+
+  const handlePayment = async () => {
+    if (!currentUser || !project) return;
+    setPaying(true);
+    try {
+      const res = await fetch('/api/payment/xendit/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: project.id,
+          amount: project.budget,
+          userId: currentUser.id,
+          userName: currentUser.user_metadata?.full_name || currentUser.email?.split('@')[0] || 'Client',
+          userEmail: currentUser.email,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success && data.invoiceUrl) {
+        toast.success('Mengalihkan ke halaman pembayaran...');
+        window.location.href = data.invoiceUrl;
+      } else {
+        toast.error('Gagal membuat invoice: ' + (data.error || 'Terjadi kesalahan'));
+      }
+    } catch (err: any) {
+      console.error(err);
+      toast.error('Gagal memproses pembayaran.');
+    } finally {
+      setPaying(false);
+    }
+  };
+
+  const handleCompleteAndDisburse = async () => {
+    if (!project || !project.contractor_id) return;
+    if (!confirm('Apakah Anda yakin ingin menyelesaikan proyek ini dan mencairkan dana ke kontraktor? Tindakan ini tidak dapat dibatalkan.')) return;
+    
+    setDisbursing(true);
+    try {
+      // 1. Trigger disburse
+      const res = await fetch('/api/payment/xendit/disburse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: project.id,
+          contractorId: project.contractor_id,
+          amount: project.budget,
+          description: `Pencairan dana proyek "${project.title}"`,
+        }),
+      });
+
+      const data = await res.json();
+      if (!data.success) {
+        throw new Error(data.error || 'Gagal melakukan transfer dana');
+      }
+
+      // 2. Update status proyek ke completed
+      const { error: updateError } = await supabase
+        .from('projects')
+        .update({ status: 'completed' })
+        .eq('id', project.id);
+
+      if (updateError) throw updateError;
+
+      toast.success('Proyek diselesaikan dan dana berhasil dicairkan!');
+      fetchAll();
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || 'Gagal menyelesaikan proyek.');
+    } finally {
+      setDisbursing(false);
+    }
+  };
+
   useEffect(() => { fetchAll(); }, [id]);
 
   const fetchAll = async () => {
@@ -175,20 +251,20 @@ export default function ProjectDetail() {
   const isPendingContractor = project?.status === 'pending_contractor';
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center bg-gray-50">
       <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
     </div>
   );
 
   if (!project) return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4 text-center">
+    <div className="min-h-[calc(100vh-5rem)] flex flex-col items-center justify-center bg-gray-50 p-4 text-center">
       <h2 className="text-3xl mb-4">PROYEK TIDAK DITEMUKAN</h2>
       <button onClick={() => router.back()} className="px-8 py-4 bg-primary text-white rounded-2xl font-bold">KEMBALI</button>
     </div>
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 relative">
 
       {/* Lightbox */}
       <AnimatePresence>
@@ -436,11 +512,58 @@ export default function ProjectDetail() {
                 <span className="font-bold">{reports.length} laporan</span>
               </div>
             </div>
-            <Link href="/chat" className="flex items-center justify-center gap-3 p-5 bg-white/5 rounded-3xl hover:bg-white/10 transition-colors">
+            <Link
+              href={project.contractor_id ? `/chat?to=${project.contractor_id}` : '/chat'}
+              className="flex items-center justify-center gap-3 p-5 bg-white/5 rounded-3xl hover:bg-white/10 transition-colors"
+            >
               <MessageSquare className="text-primary" size={22} />
               <span className="text-sm font-bold uppercase tracking-widest">Chat</span>
             </Link>
           </div>
+
+          {/* Status Pembayaran Card */}
+          {project.contractor_id && (
+            <div className="bg-white rounded-[3rem] border border-gray-100 p-10 shadow-sm space-y-6">
+              <h2 className="text-2xl font-medium uppercase tracking-tight">STATUS PEMBAYARAN</h2>
+              
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                <span className="text-sm font-bold uppercase tracking-wider text-gray-400">Pembayaran</span>
+                <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest ${
+                  project.payment_status === 'paid' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'
+                }`}>
+                  {project.payment_status === 'paid' ? 'Lunas' : 'Belum Bayar'}
+                </span>
+              </div>
+
+              {isOwner && project.payment_status !== 'paid' && (
+                <button
+                  onClick={handlePayment}
+                  disabled={paying}
+                  className="w-full py-4 bg-primary text-white rounded-2xl font-bold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {paying && <Loader2 size={18} className="animate-spin" />}
+                  BAYAR SEKARANG
+                </button>
+              )}
+
+              {isOwner && project.payment_status === 'paid' && project.status === 'on_progress' && (
+                <button
+                  onClick={handleCompleteAndDisburse}
+                  disabled={disbursing}
+                  className="w-full py-4 bg-green-600 text-white rounded-2xl font-bold hover:bg-green-700 transition-all shadow-lg shadow-green-600/20 disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {disbursing && <Loader2 size={18} className="animate-spin" />}
+                  SELESAIKAN PROYEK & CAIRKAN
+                </button>
+              )}
+
+              {project.payment_status === 'paid' && project.status === 'completed' && (
+                <div className="p-4 bg-green-50 text-green-700 rounded-2xl text-xs font-medium text-center">
+                  Dana proyek telah dicairkan ke kontraktor.
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="bg-white rounded-[3rem] border border-gray-100 p-10 shadow-sm">
             <h2 className="text-2xl mb-6 font-medium uppercase tracking-tight">KONTRAKTOR</h2>

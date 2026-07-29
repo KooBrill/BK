@@ -3,7 +3,7 @@ import { ReactNode, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 
-import { Menu, X, Hammer, User, LogOut, MessageSquare, LayoutDashboard } from 'lucide-react';
+import { Menu, X, Hammer, LogOut, LayoutDashboard, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/lib/supabase';
 
@@ -17,8 +17,7 @@ export function Navbar({ userType }: NavbarProps) {
   const router = useRouter();
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    router.push('/');
+    router.push('/logout');
   };
 
   const navLinks = [
@@ -44,17 +43,23 @@ export function Navbar({ userType }: NavbarProps) {
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.path}
-                href={link.path}
-                className={`text-sm font-medium transition-colors hover:text-primary ${
-                  pathname === link.path ? 'text-primary' : 'text-secondary/70'
-                }`}
-              >
-                {link.name}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              // Special handling for homepage - only exact match
+              const isActive = link.path === '/' 
+                ? pathname === '/' 
+                : pathname === link.path || pathname.startsWith(link.path + '/');
+              return (
+                <Link
+                  key={link.path}
+                  href={link.path}
+                  className={`text-sm font-medium transition-colors hover:text-primary ${
+                    isActive ? 'text-primary' : 'text-secondary/70'
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              );
+            })}
             
             {userType ? (
               <div className="flex items-center gap-4">
@@ -62,6 +67,17 @@ export function Navbar({ userType }: NavbarProps) {
                   <LayoutDashboard size={16} />
                   Dashboard
                 </Link>
+                {userType === 'owner' && (
+                  <Link
+                    href="/dashboard/profile"
+                    className={`p-2 transition-colors ${
+                      pathname === '/dashboard/profile' ? 'text-primary' : 'text-secondary/70 hover:text-primary'
+                    }`}
+                    title="Pengaturan Profil"
+                  >
+                    <Settings size={20} />
+                  </Link>
+                )}
                 <button 
                   onClick={handleLogout}
                   className="p-2 text-secondary/70 hover:text-red-500 transition-colors"
@@ -104,16 +120,24 @@ export function Navbar({ userType }: NavbarProps) {
             className="md:hidden bg-white border-b border-gray-100 overflow-hidden"
           >
             <div className="px-4 pt-2 pb-6 space-y-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.path}
-                  href={link.path}
-                  onClick={() => setIsOpen(false)}
-                  className="block px-3 py-4 text-base font-medium text-secondary hover:text-primary border-b border-gray-50"
-                >
-                  {link.name}
-                </Link>
-              ))}
+              {navLinks.map((link) => {
+                // Special handling for homepage - only exact match
+                const isActive = link.path === '/' 
+                  ? pathname === '/' 
+                  : pathname === link.path || pathname.startsWith(link.path + '/');
+                return (
+                  <Link
+                    key={link.path}
+                    href={link.path}
+                    onClick={() => setIsOpen(false)}
+                    className={`block px-3 py-4 text-base font-medium border-b border-gray-50 ${
+                      isActive ? 'text-primary' : 'text-secondary hover:text-primary'
+                    }`}
+                  >
+                    {link.name}
+                  </Link>
+                );
+              })}
               <div className="pt-4 flex flex-col gap-3">
                 {userType ? (
                   <>
@@ -124,6 +148,15 @@ export function Navbar({ userType }: NavbarProps) {
                     >
                       Dashboard
                     </Link>
+                    {userType === 'owner' && (
+                      <Link
+                        href="/dashboard/profile"
+                        onClick={() => setIsOpen(false)}
+                        className="w-full px-4 py-3 text-secondary text-center font-medium border border-gray-200 rounded-xl"
+                      >
+                        Pengaturan Profil
+                      </Link>
+                    )}
                     <button
                       onClick={handleLogout}
                       className="w-full px-4 py-3 text-red-500 text-center font-medium border border-red-100 rounded-xl bg-red-50"
