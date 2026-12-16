@@ -50,7 +50,7 @@ function LoginContent() {
         .single();
 
       if (redirectTo && redirectTo.startsWith('/')) router.push(redirectTo);
-      else if (profile?.role === 'admin') router.push('/admin');
+      else if (profile?.role === 'admin') router.push('/bk-manage');
       else if (profile?.role === 'contractor') router.push('/contractor');
       else router.push('/dashboard');
       

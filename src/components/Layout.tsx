@@ -26,7 +26,7 @@ export function Navbar({ userType }: NavbarProps) {
     { name: 'Tentang Kami', path: '/about' },
   ];
 
-  const dashboardLink = userType === 'admin' ? '/admin' : userType === 'contractor' ? '/contractor' : '/dashboard';
+  const dashboardLink = userType === 'admin' ? '/bk-manage' : userType === 'contractor' ? '/contractor' : '/dashboard';
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">

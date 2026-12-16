@@ -65,7 +65,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   };
 
   const isAuthPage = pathname === '/login' || pathname === '/register';
-  const isAdminPage = pathname.startsWith('/admin');
+  const isAdminPage = pathname === '/bk-manage' || pathname.startsWith('/bk-manage/');
   const isContractorPage =
     pathname === '/contractor' || pathname.startsWith('/contractor/');
   const isOwnerPage = pathname.startsWith('/dashboard');

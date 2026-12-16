@@ -88,10 +88,10 @@ export default function DashboardLayout({ children, userType, avatarUrl, fullNam
   };
 
   const adminLinks = [
-    { name: 'Overview', path: '/admin', icon: <LayoutDashboard size={20} /> },
-    { name: 'Kontraktor', path: '/admin/contractors', icon: <Users size={20} /> },
-    { name: 'Proyek', path: '/admin/projects', icon: <Briefcase size={20} /> },
-    { name: 'Pengaturan', path: '/admin/settings', icon: <Settings size={20} /> },
+    { name: 'Overview', path: '/bk-manage', icon: <LayoutDashboard size={20} /> },
+    { name: 'Kontraktor', path: '/bk-manage/contractors', icon: <Users size={20} /> },
+    { name: 'Proyek', path: '/bk-manage/projects', icon: <Briefcase size={20} /> },
+    { name: 'Pengaturan', path: '/bk-manage/settings', icon: <Settings size={20} /> },
   ];
 
   const contractorLinks = [
@@ -195,7 +195,7 @@ export default function DashboardLayout({ children, userType, avatarUrl, fullNam
                     ) : notifications.map((notif) => (
                       <Link
                         key={notif.id}
-                        href={userType === 'contractor' ? `/project/${notif.id}` : `/admin/contractors`}
+                        href={userType === 'contractor' ? `/project/${notif.id}` : `/bk-manage/contractors`}
                         onClick={() => setIsNotifOpen(false)}
                         className="flex items-start gap-3 px-5 py-4 hover:bg-gray-50 transition-colors"
                       >
@@ -220,7 +220,7 @@ export default function DashboardLayout({ children, userType, avatarUrl, fullNam
                   </div>
                   <div className="px-5 py-3 border-t border-gray-50">
                     <Link
-                      href={userType === 'contractor' ? '/contractor/requests' : '/admin/contractors'}
+                      href={userType === 'contractor' ? '/contractor/requests' : '/bk-manage/contractors'}
                       onClick={() => setIsNotifOpen(false)}
                       className="text-xs font-bold text-primary hover:underline"
                     >
@@ -230,7 +230,7 @@ export default function DashboardLayout({ children, userType, avatarUrl, fullNam
                 </div>
               )}
             </div>
-            <Link href={userType === 'admin' ? '/admin/settings' : '/contractor/profile'} className="flex items-center gap-3 pl-6 border-l border-gray-100 hover:opacity-80 transition-opacity cursor-pointer">
+            <Link href={userType === 'admin' ? '/bk-manage/settings' : '/contractor/profile'} className="flex items-center gap-3 pl-6 border-l border-gray-100 hover:opacity-80 transition-opacity cursor-pointer">
               <div className="text-right hidden sm:block">
                 <span className="block text-sm font-bold text-secondary">
                   {fullName ? fullName : (userType === 'admin' ? 'Admin Panel' : 'PT Bangun Sejahtera')}
